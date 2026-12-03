@@ -16,5 +16,7 @@ Proyecto de la Universidad Autónoma de Occidente.
 | Prototipo anterior en Flutter (con visor 3D) | [`app-flutter/`](app-flutter/) |
 | API en ASP.NET Core (.NET 10) con PostgreSQL: login con JWT y CRUD de cuartos y puntos | [`backend/`](backend/) |
 | Sketches para comprobar el cableado | [`firmware/prueba_conexiones/`](firmware/prueba_conexiones/) (robot grande) · [`firmware/prueba_mini/`](firmware/prueba_mini/) (robot mini) |
+| **Firmware del robot mini** (WebSocket con la app, control manual en el navegador y pruebas por Monitor Serie) | [`firmware/robot_mini/`](firmware/robot_mini/) |
+| Ritual de trabajo: cómo empezar y cerrar cada sesión | [`ritual.md`](ritual.md) · pendientes en [`TODO.md`](TODO.md) |
 
-**Estado:** la app de React Native funciona con el robot simulado y con la API (login y puntos guardados). El firmware del robot (navegación y servidor WebSocket) está pendiente; `firmware/` solo contiene el sketch de prueba de conexiones.
+**Estado:** la app de React Native funciona con el robot simulado, con la API (login y puntos guardados) y con el robot mini real por WebSocket ([`firmware/robot_mini/`](firmware/robot_mini/)). Los sensores de rueda F249 todavía no cuentan pulsos, así que el robot calcula su posición por tiempo y no es preciso en puntos pequeños.
