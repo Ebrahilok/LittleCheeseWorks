@@ -29,6 +29,10 @@ builder.Services.AddScoped<ITokenService, TokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 builder.Services.AddScoped<ICuartoService, CuartoService>();
 builder.Services.AddScoped<IPuntoService, PuntoService>();
+builder.Services.AddScoped<IEntregaRepository, EntregaRepository>();
+builder.Services.AddScoped<IAlertaRepository, AlertaRepository>();
+builder.Services.AddScoped<IEntregaService, EntregaService>();
+builder.Services.AddScoped<IAlertaService, AlertaService>();
 
 // ─────────────────────────────────────────────────────────────
 // 3. AUTENTICACIÓN JWT
@@ -94,11 +98,11 @@ builder.Services.AddSwaggerGen(o =>
     o.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "El Pequeño Queso Trabaja - API",
-        Version = "v1 (semana 2)",
+        Version = "v1 (semana 4)",
         Description = "Backend del robot de carga. Semana 2: registro, login con JWT y CRUD de cuartos y puntos.\n\n" +
                       "1. Crea una cuenta en POST /api/auth/registro o entra con POST /api/auth/login.\n" +
                       "2. Copia el tokenAcceso y pégalo en el botón Authorize.\n" +
-                      "3. Prueba los endpoints de cuartos y puntos."
+                      "3. Prueba los endpoints de cuartos, puntos, entregas y alertas."
     });
     o.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
     {
