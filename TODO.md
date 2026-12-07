@@ -8,7 +8,7 @@ El 06/12 pasaron la revisión de tipos, las 27 pruebas de la app, la compilació
 - [ ] Probar lo mismo con el robot mini real por WebSocket.
 - [ ] Revisar en el celular que quepan las 6 pestañas (se agregó Historial).
 - [ ] Tomar capturas (historial, detalle de entrega, alertas, Swagger) y agregarlas al documento de la semana 4.
-- [ ] Push a main y revisar que el workflow compile el APK nuevo.
+- [ ] Revisar que el workflow haya compilado el APK nuevo.
 
 ## Robot mini (firmware)
 - [ ] Calibrar el avance: prueba `f` en el piso, medir con cinta y corregir `V_MAX_RUEDA` (nuevo = actual × medido / estimado).
