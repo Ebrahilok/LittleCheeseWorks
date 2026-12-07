@@ -1,8 +1,11 @@
-import { FlatList, StyleSheet, Text, View } from 'react-native';
+import { useCallback, useState } from 'react';
+import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
-import { useRobot } from '@/features/robot/RobotContext';
-import { describirEvento, EVENTOS } from '@/features/robot/modelo';
-import { BotonAccion } from '@/shared/components/Ui';
+import { useEntregas } from '@/features/entregas/EntregasContext';
+import type { AlertaVista } from '@/features/entregas/EntregasContext';
+import { EVENTOS } from '@/features/robot/modelo';
+import { Aviso, BotonAccion } from '@/shared/components/Ui';
 import { Colores } from '@/constants/Theme';
 
 type Icono = keyof typeof Ionicons.glyphMap;
@@ -19,50 +22,109 @@ function apariencia(codigo: string): [Icono, string] {
   }
 }
 
-const hora = (t: number) => new Date(t).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+const hora = (t: number) => new Date(t).toLocaleString('es-MX', {
+  day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', second: '2-digit',
+});
 
 export default function Alertas() {
-  const { alertas, borrarAlertas } = useRobot();
+  const { alertas, recargarAlertas, atender, atenderTodas, errorRegistro } = useEntregas();
+  const [verAtendidas, setVerAtendidas] = useState(false);
+  const [cargando, setCargando] = useState(false);
+  const [error, setError] = useState<string | null>(null);
 
-  if (alertas.length === 0) {
-    return (
-      <View style={e.vacio}>
-        <Ionicons name="notifications-off-outline" size={48} color={Colores.borde} />
-        <Text style={e.textoVacio}>Sin alertas.</Text>
-      </View>
-    );
-  }
+  const recargar = useCallback(async () => {
+    setCargando(true);
+    await recargarAlertas();
+    setCargando(false);
+  }, [recargarAlertas]);
+
+  useFocusEffect(useCallback(() => { void recargar(); }, [recargar]));
+
+  const intentar = async (f: () => Promise<void>) => {
+    setError(null);
+    try {
+      await f();
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  };
+
+  const pendientes = alertas.filter((a) => !a.atendida);
+  const visibles = verAtendidas ? alertas : pendientes;
 
   return (
     <FlatList
-      data={alertas}
-      keyExtractor={(_, i) => String(i)}
+      data={visibles}
+      keyExtractor={(a) => a.clave}
+      refreshControl={<RefreshControl refreshing={cargando} onRefresh={recargar} />}
+      contentContainerStyle={visibles.length === 0 ? { flexGrow: 1 } : undefined}
       ListHeaderComponent={
-        <BotonAccion titulo="Borrar historial" icono="trash-outline" variante="texto" onPress={borrarAlertas}
-          estilo={{ alignSelf: 'flex-end' }} />
+        <View style={e.cabecera}>
+          {(error || errorRegistro) && <Aviso texto={error ?? errorRegistro!} />}
+          <View style={e.filaCabecera}>
+            <Pressable onPress={() => setVerAtendidas((v) => !v)} style={e.interruptor}>
+              <Ionicons name={verAtendidas ? 'checkbox' : 'square-outline'} size={20} color={Colores.primario} />
+              <Text style={e.textoInterruptor}>Ver también las atendidas</Text>
+            </Pressable>
+            {pendientes.length > 0 && (
+              <BotonAccion titulo="Atender todas" icono="checkmark-done" variante="texto"
+                onPress={() => intentar(atenderTodas)} />
+            )}
+          </View>
+        </View>
+      }
+      ListEmptyComponent={
+        <View style={e.vacio}>
+          <Ionicons name="notifications-off-outline" size={48} color={Colores.borde} />
+          <Text style={e.textoVacio}>{alertas.length === 0 ? 'Sin alertas.' : 'No hay alertas pendientes.'}</Text>
+        </View>
       }
       ItemSeparatorComponent={() => <View style={e.separador} />}
-      renderItem={({ item }) => {
-        const [icono, color] = apariencia(item.codigo);
-        return (
-          <View style={e.fila}>
-            <Ionicons name={icono} size={24} color={color} />
-            <View style={{ flex: 1 }}>
-              <Text style={e.titulo}>{describirEvento(item)}</Text>
-              <Text style={e.hora}>{hora(item.fecha)}</Text>
-            </View>
-          </View>
-        );
-      }}
+      renderItem={({ item }) => <Fila alerta={item} onAtender={() => intentar(() => atender(item))} />}
     />
   );
 }
 
+function Fila({ alerta, onAtender }: { alerta: AlertaVista; onAtender: () => void }) {
+  const [icono, color] = apariencia(alerta.codigo);
+  return (
+    <View style={[e.fila, alerta.atendida && { opacity: 0.55 }]}>
+      <Ionicons name={icono} size={24} color={color} />
+      <View style={{ flex: 1 }}>
+        <Text style={e.titulo}>{alerta.descripcion}</Text>
+        <Text style={e.hora}>
+          {hora(alerta.fecha)}
+          {alerta.entregaId === null && ' · fuera de una entrega, solo en este teléfono'}
+        </Text>
+        {alerta.entregaId !== null && (
+          <Pressable onPress={() => router.push(`/historial/${alerta.entregaId}`)}>
+            <Text style={e.enlace}>Entrega #{alerta.entregaId}</Text>
+          </Pressable>
+        )}
+      </View>
+      {alerta.atendida
+        ? <Ionicons name="checkmark-circle" size={22} color={Colores.exito} />
+        : (
+          <Pressable onPress={onAtender} style={e.botonAtender} accessibilityRole="button">
+            <Text style={e.textoAtender}>Atender</Text>
+          </Pressable>
+        )}
+    </View>
+  );
+}
+
 const e = StyleSheet.create({
+  cabecera: { paddingHorizontal: 12, paddingTop: 10 },
+  filaCabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
+  interruptor: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
+  textoInterruptor: { color: Colores.texto, fontSize: 14 },
   vacio: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
   textoVacio: { color: Colores.textoSuave, fontSize: 16 },
   fila: { flexDirection: 'row', gap: 14, alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#fff' },
   titulo: { fontSize: 15, color: Colores.texto },
   hora: { fontSize: 13, color: Colores.textoSuave, marginTop: 2 },
+  enlace: { fontSize: 13, color: Colores.info, fontWeight: '600', marginTop: 2 },
+  botonAtender: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14, borderWidth: 1.5, borderColor: Colores.primario },
+  textoAtender: { color: Colores.primario, fontWeight: '700', fontSize: 13 },
   separador: { height: 1, backgroundColor: '#EEE9E1' },
 });

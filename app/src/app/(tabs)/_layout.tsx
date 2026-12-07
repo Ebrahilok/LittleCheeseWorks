@@ -29,6 +29,7 @@ export default function TabsLayout() {
         options={{ title: 'Alertas', tabBarIcon: icono('notifications'), tabBarBadge: sinLeer > 0 ? sinLeer : undefined }}
         listeners={{ focus: marcarAlertasLeidas }}
       />
+      <Tabs.Screen name="historial" options={{ title: 'Historial', headerShown: false, tabBarIcon: icono('time') }} />
       <Tabs.Screen name="perfil" options={{ title: 'Perfil', tabBarIcon: icono('person-circle') }} />
     </Tabs>
   );
