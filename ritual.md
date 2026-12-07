@@ -116,3 +116,7 @@ Una sesión de veinte minutos que termina con nota de cierre vale más que tres 
 Fecha: 2026-12-02
 Hecho hoy: Se subió el firmware del robot mini (`firmware/robot_mini/`): conexión con la app por WebSocket, control manual en el navegador, arranque suave de motores y pruebas por Monitor Serie. Se corrigió un error que hacía que el robot creyera que no se movía: el ruido de los motores sumaba pulsos falsos y activaba el cálculo por sensores. Ahora la posición siempre se calcula por tiempo (`USAR_SENSORES = false`). Los sensores F249 no responden ni a D0 ni a A0 con 3.3 V.
 Siguiente acción (una sola, tan concreta que se pueda empezar sin pensar): Con el robot en el piso, enviar `f` por el Monitor Serie y medir con cinta cuántos centímetros avanzó.
+
+Fecha: 2026-12-06
+Hecho hoy: Se subieron a main la API de entregas, historial y alertas, la parte de la app (registro automático, pestaña Historial y alertas) y los documentos de avance de las semanas 3 y 4 (`docs/semana-3/` y `docs/semana-4/`). Pasaron la revisión de tipos, las 27 pruebas de la app, la compilación del backend y 24 casos de los endpoints contra PostgreSQL. La app no se probó en el celular ni con el robot. La primera compilación del APK falló al descargar un plugin de Gradle y se relanzó; falta confirmar el resultado.
+Siguiente acción (una sola, tan concreta que se pueda empezar sin pensar): Abrir Actions > APK Android en GitHub y revisar si la última ejecución terminó en verde.
