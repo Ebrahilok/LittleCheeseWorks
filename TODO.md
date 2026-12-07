@@ -2,6 +2,14 @@
 
 Tareas pendientes, de la más pequeña a la más grande. Al terminar una, se borra de aquí y se anota en la nota de cierre de `ritual.md`.
 
+## Semana 4: entregas, historial y alertas
+El 06/12 pasaron la revisión de tipos, las 27 pruebas de la app, la compilación del backend y una prueba de los endpoints de entregas y alertas contra PostgreSQL.
+- [ ] Probar la app con la API y el simulador: mandar el robot, que se cree la entrega y se cierre como Entregada, Cancelada (PARO) y Fallida (perder ubicación); objetos y alertas guardados.
+- [ ] Probar lo mismo con el robot mini real por WebSocket.
+- [ ] Revisar en el celular que quepan las 6 pestañas (se agregó Historial).
+- [ ] Tomar capturas (historial, detalle de entrega, alertas, Swagger) y agregarlas al documento de la semana 4.
+- [ ] Push a main y revisar que el workflow compile el APK nuevo.
+
 ## Robot mini (firmware)
 - [ ] Calibrar el avance: prueba `f` en el piso, medir con cinta y corregir `V_MAX_RUEDA` (nuevo = actual × medido / estimado).
 - [ ] Calibrar el giro: prueba `g`, medir los grados reales y poner `AJUSTE_GIRO` = reales / estimados.
