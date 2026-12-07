@@ -8,7 +8,6 @@ El 06/12 pasaron la revisión de tipos, las 27 pruebas de la app, la compilació
 - [ ] Probar lo mismo con el robot mini real por WebSocket.
 - [ ] Revisar en el celular que quepan las 6 pestañas (se agregó Historial).
 - [ ] Tomar capturas (historial, detalle de entrega, alertas, Swagger) y agregarlas al documento de la semana 4.
-- [ ] Revisar que el workflow haya compilado el APK nuevo.
 
 ## Robot mini (firmware)
 - [ ] Calibrar el avance: prueba `f` en el piso, medir con cinta y corregir `V_MAX_RUEDA` (nuevo = actual × medido / estimado).
@@ -16,6 +15,3 @@ El 06/12 pasaron la revisión de tipos, las 27 pruebas de la app, la compilació
 - [ ] Revisar si el robot se desvía al ir derecho; si pasa, compensar una rueda.
 - [ ] Sensores F249: probar con 5 V (VCC a VIN, sin D0 ni A0 conectados al ESP32) y medir D0 con multímetro, con la ranura vacía y con una moneda. Si funcionan, conectar D0 con un divisor de 10 kΩ / 20 kΩ y poner `USAR_SENSORES = true`. Si no, pedir cambio a la tienda.
 - [ ] Poner el divisor de 10 kΩ / 10 kΩ de las pilas en D35 (hoy la app siempre marca 100 % de batería).
-
-## Documentación
-- [ ] Anotar en `docs/robot_mini_2x2.md` las conexiones opcionales de A0 (D34 y VN) y la página de control manual.

@@ -120,3 +120,7 @@ Siguiente acción (una sola, tan concreta que se pueda empezar sin pensar): Con 
 Fecha: 2026-12-06
 Hecho hoy: Se subieron a main la API de entregas, historial y alertas, la parte de la app (registro automático, pestaña Historial y alertas) y los documentos de avance de las semanas 3 y 4 (`docs/semana-3/` y `docs/semana-4/`). Pasaron la revisión de tipos, las 27 pruebas de la app, la compilación del backend y 24 casos de los endpoints contra PostgreSQL. La app no se probó en el celular ni con el robot. La primera compilación del APK falló al descargar un plugin de Gradle y se relanzó; falta confirmar el resultado.
 Siguiente acción (una sola, tan concreta que se pueda empezar sin pensar): Abrir Actions > APK Android en GitHub y revisar si la última ejecución terminó en verde.
+
+Fecha: 2026-12-06
+Hecho hoy: Se revisó que la ejecución 4 del workflow APK Android terminó en verde y publicó la versión `app-v1.0.4` en Releases. Se clonó el repo y en limpio pasaron la revisión de tipos y las 27 pruebas de la app. En `docs/robot_mini_2x2.md` se anotaron las conexiones opcionales de A0 (D34 y VN) y la página de control manual (§6.1). Nada se probó en el celular ni con el robot.
+Siguiente acción (una sola, tan concreta que se pueda empezar sin pensar): Instalar `app-v1.0.4` en el celular y revisar que las 6 pestañas quepan en la pantalla.

@@ -123,10 +123,14 @@ Usa los **mismos pines que el robot grande** (así el firmware futuro es compart
 | Motor der. | GPIO13, GPIO32, GPIO33 | TB6612 PWMB, BIN1, BIN2 |
 | Sensor de rueda izq. | GPIO18 | Salida (OUT/D0) del F249 izquierdo |
 | Sensor de rueda der. | GPIO16 | Salida (OUT/D0) del F249 derecho |
+| Salida A0 del F249 izq. (opcional) | GPIO34 (D34) | Pin A0 del sensor izquierdo; solo para la prueba `a` |
+| Salida A0 del F249 der. (opcional) | GPIO39 (VN) | Pin A0 del sensor derecho; solo para la prueba `a` |
 | Ultrasónico frontal | TRIG GPIO23, ECHO GPIO36 | HC-SR04P |
 | Voltaje de pilas | GPIO35 | Punto medio del divisor 10 kΩ / 10 kΩ (con 6.4 V llegan 3.2 V al pin) |
 | LED rojo | GPIO14 | Pata del LED bicolor, con 220 Ω |
 | LED verde | GPIO2 | La otra pata, con 220 Ω; la pata central a GND |
+
+Los pines D34 y VN solo leen señales (no pueden dar salida), por eso sirven para A0. Si el sensor se alimenta con 5 V, su A0 puede subir de 3.3 V: antes de conectarla al ESP32, mide con el multímetro o usa un divisor de voltaje.
 
 Del TB6612: VM al riel de 6 V, VCC y STBY a 3V3, los tres GND a tierra, AO1/AO2 al motor izquierdo y BO1/BO2 al derecho (si una rueda gira al revés, se intercambian sus dos cables). Los sensores F249 llevan VCC a 3V3, GND a tierra y OUT al pin de la tabla.
 
@@ -159,6 +163,18 @@ Sketch: [`../firmware/prueba_mini/prueba_mini.ino`](../firmware/prueba_mini/prue
 | `w` | WiFi | Aparece la red `RobotCarga` en el teléfono |
 
 **El sketch no está compilado ni probado**: se escribió sin tener Arduino instalado. Si falla al compilar, copia el mensaje y se corrige.
+
+---
+
+## 6.1 Control manual desde el navegador
+
+Sirve para mover el robot sin la app, por ejemplo al calibrar. Con el firmware de [`../firmware/robot_mini/`](../firmware/robot_mini/) cargado:
+
+1. Conecta el teléfono o la computadora a la red WiFi `RobotCarga` (contraseña en el firmware).
+2. Abre `http://192.168.4.1` en el navegador. Aparece la página **Control del robot** con flechas y un botón **ALTO**.
+3. Mantén presionada una flecha para mover el robot. Si el navegador deja de enviar órdenes por 400 ms (por ejemplo, al soltar o perder la señal), el robot se detiene solo.
+
+Con el robot detenido también hay pruebas por el Monitor Serie (115200 baudios), entre ellas `a`, que lee la salida A0 de los F249 mientras gira cada rueda. La lista completa está en [`../ritual.md`](../ritual.md).
 
 ---
 
