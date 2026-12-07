@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { AuthProvider, useAuth } from '@/features/auth/AuthContext';
 import { CuartoProvider } from '@/features/cuarto/CuartoContext';
 import { RobotProvider } from '@/features/robot/RobotContext';
+import { EntregasProvider } from '@/features/entregas/EntregasContext';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -38,8 +39,10 @@ export default function RootLayout() {
     <AuthProvider>
       <CuartoProvider>
         <RobotProvider>
-          <StatusBar style="dark" />
-          <Navegacion />
+          <EntregasProvider>
+            <StatusBar style="dark" />
+            <Navegacion />
+          </EntregasProvider>
         </RobotProvider>
       </CuartoProvider>
     </AuthProvider>
