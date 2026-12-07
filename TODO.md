@@ -4,7 +4,7 @@ Tareas pendientes, de la más pequeña a la más grande. Al terminar una, se bor
 
 ## Semana 4: entregas, historial y alertas
 El 06/12 pasaron la revisión de tipos, las 27 pruebas de la app, la compilación del backend y una prueba de los endpoints de entregas y alertas contra PostgreSQL.
-- [ ] Probar la app con la API y el simulador: mandar el robot, que se cree la entrega y se cierre como Entregada, Cancelada (PARO) y Fallida (perder ubicación); objetos y alertas guardados.
+- [ ] Probar en la app (celular o emulador) con la API y el simulador: mandar el robot y ver que la entrega se cierre como Entregada, Cancelada (PARO) y Fallida (perder ubicación), con objetos y alertas guardados. La parte de la API ya se probó el 06/12 contra PostgreSQL 17 (ver `ritual.md`).
 - [ ] Probar lo mismo con el robot mini real por WebSocket.
 - [ ] Revisar en el celular que quepan las 6 pestañas (se agregó Historial).
 - [ ] Tomar capturas (historial, detalle de entrega, alertas, Swagger) y agregarlas al documento de la semana 4.

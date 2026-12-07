@@ -124,3 +124,7 @@ Siguiente acción (una sola, tan concreta que se pueda empezar sin pensar): Abri
 Fecha: 2026-12-06
 Hecho hoy: Se revisó que la ejecución 4 del workflow APK Android terminó en verde y publicó la versión `app-v1.0.4` en Releases. Se clonó el repo y en limpio pasaron la revisión de tipos y las 27 pruebas de la app. En `docs/robot_mini_2x2.md` se anotaron las conexiones opcionales de A0 (D34 y VN) y la página de control manual (§6.1). Nada se probó en el celular ni con el robot.
 Siguiente acción (una sola, tan concreta que se pueda empezar sin pensar): Instalar `app-v1.0.4` en el celular y revisar que las 6 pestañas quepan en la pantalla.
+
+Fecha: 2026-12-06 (tarde)
+Hecho hoy: Se instaló PostgreSQL 17 en la computadora y se probó la API con curl: registro, login, cuarto, tres entregas cerradas como Entregada, Cancelada y Fallida, objetos, alertas, atender todas, resumen, historial y detalle. Una entrega ya cerrada no se puede cambiar y sin token responde 401. No se probó la app (celular ni emulador) ni el robot. El push a GitHub fue rechazado (403): la cuenta davidsonk18 no tiene permiso de escritura en Ebrahilok/LittleCheeseWorks.
+Siguiente acción (una sola, tan concreta que se pueda empezar sin pensar): Pedir a Ebrahilok que agregue como colaborador a la cuenta con la que se sube, y hacer `git push`.
