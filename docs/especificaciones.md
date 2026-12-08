@@ -201,6 +201,38 @@ El visor 3D es un renderizador propio en Dart (cámara orbital con perspectiva),
 - Ultrasonido a 20 Hz con filtro de mediana; asociación simple de lecturas a objetos (id, posición).
 - *Watchdog* y detención de motores si se pierde la comunicación.
 
+### 4.6 Robot conectado a la API y análisis de datos con IA (diciembre 2026)
+Además del WebSocket con la app (que no cambia), el robot puede hablar **directo con la API**.
+Así el historial y las alertas ya no dependen de que la app esté abierta, y cualquier pantalla con sesión
+(la app o el tablero de la feria en `/feria/`) ve al robot moverse en tiempo real.
+
+```
+ESP32 ──HTTP POST cada 1 s──► API (ASP.NET) ──SignalR /hubs/robots──► App / tablero de la feria
+  X-Robot-Key: lcw_<id>_<aleatorio>    │
+                                       ├─ Telemetrias (PostgreSQL)
+                                       └─ /api/analisis/ia ──► Claude (salida JSON con esquema fijo)
+```
+
+**Contrato robot → API** (se cambia junto con `firmware/robot_mini/conexion_api.h` y `Dtos/RobotYAnalisisDtos.cs`):
+```json
+// POST /api/dispositivo/telemetria   (encabezado X-Robot-Key)
+{"estado": "EN_RUTA", "x": 0.42, "y": 0.10, "rumbo": 0.35, "bateria": 78,
+ "distanciaCm": 40.5, "conCarga": true, "obstaculo": false, "version": "mini-1.1"}
+
+// POST /api/dispositivo/eventos      (mismos códigos que el evento "error" de la §4.3)
+{"codigo": "OBSTACLE_TIMEOUT"}
+```
+`x`, `y` y `rumbo` son los mismos de la §4.3 (metros desde la base). `bateria` y `distanciaCm` se omiten si no se pueden medir.
+
+Decisiones:
+- **Clave por robot, no JWT.** El robot no inicia sesión: un administrador genera su clave en `POST /api/robots/{id}/clave` y se muestra una sola vez. La API guarda solo su hash SHA-256 (BCrypt sería muy lento para una petición por segundo y la clave ya es larga y aleatoria). Generar otra invalida la anterior.
+- **Las órdenes al robot siguen yendo por WebSocket desde la app.** La API solo recibe y reenvía; si la API falla, el robot sigue funcionando igual.
+- **En el firmware va detrás de `USAR_API = false`** (regla 9 del ritual) y corre en una tarea aparte en el núcleo 0, con 800 ms de tiempo máximo por petición, para que nunca frene el control de motores.
+- **Una alerta del robot se liga a su entrega en ruta.** Si la misma alerta llega dos veces en menos de 60 s (por ejemplo, del robot y de la app), solo se guarda una.
+- **Análisis en dos partes.** `GET /api/analisis/metricas` calcula todo sin IA (tasa de éxito, mediana y p90 de tiempos, entregas por hora y día, destinos, zonas de 0.5 m con fallas, distancia recorrida y obstáculos según la telemetría). `POST /api/analisis/ia` manda solo esas métricas (no datos personales) a Claude (`claude-opus-5-5`), que regresa un JSON con un esquema fijo: titular, resumen, hallazgos con evidencia, recomendaciones con prioridad, calidad de los datos y un dato curioso. Cada análisis se guarda en la tabla `AnalisisIA`.
+- **Datos de demostración marcados.** `POST /api/analisis/datos-demo` crea viajes con patrones parecidos a los reales para enseñar el análisis; quedan con `EsDemo = true`, la pantalla avisa cuántos son y se borran con `DELETE`.
+- **RF-13 cubierto:** registrar y editar robots (`/api/robots`) y administrar usuarios (`/api/admin/usuarios`: rol y cuenta activa, sin dejar al sistema sin administrador).
+
 ---
 
 ## 5. Plan de pruebas

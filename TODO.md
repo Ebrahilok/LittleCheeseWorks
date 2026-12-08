@@ -10,6 +10,16 @@ El 06/12 pasaron la revisión de tipos, las 27 pruebas de la app, la compilació
 - [ ] Tomar capturas (historial, detalle de entrega, alertas, Swagger) y agregarlas al documento de la semana 4.
 - [ ] Revisar que el workflow haya compilado el APK nuevo.
 
+## Robot conectado y análisis con IA (rama robot-conectado-ia)
+El 07/12 pasaron 46 pruebas de la API contra PostgreSQL, la prueba de tiempo real con SignalR, las 32 pruebas y la revisión de tipos de la app, y el firmware compiló con `USAR_API` en false y en true. No se probó en el robot ni en el celular, y la IA solo se probó contra un servidor falso (no hay clave de Anthropic en esta computadora).
+- [ ] Poner la clave de Anthropic (`dotnet user-secrets set "Anthropic:ApiKey" ...`) y generar un análisis real desde la app o desde /feria/.
+- [ ] Poner `Admin:CorreoInicial` con el correo del equipo y generar la clave del robot 1 (`POST /api/robots/1/clave`).
+- [ ] Subir el firmware con `USAR_API = true` y revisar en el Monitor Serie `API: conectada`; mover el robot y ver que el tablero /feria/ lo siga.
+- [ ] Revisar que el robot no se frene ni se trabe con la API encendida (la tarea corre en el núcleo 0).
+- [ ] Ensayo de la feria: laptop en la red RobotCarga, API en http://192.168.4.2:5150, internet por el celular para la IA.
+- [ ] Hacer entregas reales para que el análisis no dependa de los datos de demostración, y borrar los demo antes de presentar si ya hay suficientes.
+- [ ] Revisar la pantalla Análisis en el celular.
+
 ## Robot mini (firmware)
 - [ ] Calibrar el avance: prueba `f` en el piso, medir con cinta y corregir `V_MAX_RUEDA` (nuevo = actual × medido / estimado).
 - [ ] Calibrar el giro: prueba `g`, medir los grados reales y poner `AJUSTE_GIRO` = reales / estimados.
