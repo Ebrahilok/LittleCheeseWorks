@@ -48,6 +48,14 @@ export default function Historial() {
       ListHeaderComponent={
         <View>
           {(error || errorRegistro) && <Aviso texto={error ?? errorRegistro!} />}
+          <Pressable style={e.analisis} onPress={() => router.push('/historial/analisis')}>
+            <Ionicons name="sparkles" size={20} color={Colores.primario} />
+            <View style={{ flex: 1 }}>
+              <Text style={e.destino}>Análisis con IA</Text>
+              <Text style={e.suave}>Patrones, zonas con fallas y recomendaciones</Text>
+            </View>
+            <Ionicons name="chevron-forward" size={18} color={Colores.textoSuave} />
+          </Pressable>
           {totales && (
             <View style={e.resumen}>
               <Cifra valor={totales.total} etiqueta="Entregas" />
@@ -118,6 +126,10 @@ const e = StyleSheet.create({
   },
   destino: { fontSize: 15, fontWeight: '700', color: Colores.texto },
   suave: { fontSize: 13, color: Colores.textoSuave, marginTop: 2 },
+  analisis: {
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: Colores.primarioSuave, padding: 14,
+    borderRadius: 12, borderWidth: 1, borderColor: '#F6C7A6', marginBottom: 10,
+  },
   vacio: { alignItems: 'center', marginTop: 40, gap: 6, paddingHorizontal: 30 },
   textoVacio: { fontSize: 16, color: Colores.textoSuave },
   ayuda: { fontSize: 13, color: Colores.textoSuave, textAlign: 'center' },
