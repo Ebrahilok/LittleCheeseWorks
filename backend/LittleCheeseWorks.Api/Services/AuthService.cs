@@ -49,7 +49,7 @@ public interface IAuthService
     Task<UsuarioDto> PerfilAsync(int usuarioId);
 }
 
-public class AuthService(IUsuarioRepository usuarios, ITokenService tokens) : IAuthService
+public class AuthService(IUsuarioRepository usuarios, ITokenService tokens, IConfiguration config) : IAuthService
 {
     public async Task<UsuarioDto> RegistrarAsync(RegistroDto dto)
     {
@@ -57,13 +57,15 @@ public class AuthService(IUsuarioRepository usuarios, ITokenService tokens) : IA
         if (await usuarios.ExisteEmailAsync(email))
             throw ReglaNegocioException.Conflicto("Ya existe una cuenta con ese correo.");
 
-        // RF-02: toda cuenta nueva es Operador; solo un administrador puede cambiarlo
+        // RF-02: toda cuenta nueva es Operador; solo un administrador puede cambiarlo.
+        // La única excepción es el primer administrador, configurado en Admin:CorreoInicial.
+        var correoAdmin = config["Admin:CorreoInicial"]?.Trim().ToLowerInvariant();
         var usuario = new Usuario
         {
             Nombre = dto.Nombre.Trim(),
             Email = email,
             PasswordHash = BCrypt.Net.BCrypt.HashPassword(dto.Password),
-            Rol = Roles.Operador
+            Rol = email == correoAdmin ? Roles.Administrador : Roles.Operador
         };
         await usuarios.AgregarAsync(usuario);
         return AUsuarioDto(usuario);

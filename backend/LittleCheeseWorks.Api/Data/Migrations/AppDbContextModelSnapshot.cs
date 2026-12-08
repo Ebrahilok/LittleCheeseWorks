@@ -61,6 +61,52 @@ namespace LittleCheeseWorks.Api.Data.Migrations
                     b.ToTable("Alertas", (string)null);
                 });
 
+            modelBuilder.Entity("LittleCheeseWorks.Api.Models.AnalisisIA", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("Dias")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Global")
+                        .HasColumnType("boolean");
+
+                    b.Property<string>("MetricasJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<string>("Modelo")
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)");
+
+                    b.Property<string>("ResultadoJson")
+                        .IsRequired()
+                        .HasColumnType("jsonb");
+
+                    b.Property<int>("TokensEntrada")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("TokensSalida")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("UsuarioId")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UsuarioId", "Fecha");
+
+                    b.ToTable("AnalisisIA", (string)null);
+                });
+
             modelBuilder.Entity("LittleCheeseWorks.Api.Models.Cuarto", b =>
                 {
                     b.Property<int>("Id")
@@ -120,6 +166,9 @@ namespace LittleCheeseWorks.Api.Data.Migrations
                     b.Property<decimal>("DestinoY")
                         .HasPrecision(5, 2)
                         .HasColumnType("numeric(5,2)");
+
+                    b.Property<bool>("EsDemo")
+                        .HasColumnType("boolean");
 
                     b.Property<string>("Estado")
                         .IsRequired()
@@ -240,6 +289,14 @@ namespace LittleCheeseWorks.Api.Data.Migrations
                     b.Property<bool>("Activo")
                         .HasColumnType("boolean");
 
+                    b.Property<string>("ClaveHash")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("ClavePista")
+                        .HasMaxLength(12)
+                        .HasColumnType("character varying(12)");
+
                     b.Property<string>("DireccionIp")
                         .HasMaxLength(45)
                         .HasColumnType("character varying(45)");
@@ -248,6 +305,9 @@ namespace LittleCheeseWorks.Api.Data.Migrations
                         .IsRequired()
                         .HasMaxLength(80)
                         .HasColumnType("character varying(80)");
+
+                    b.Property<DateTime?>("UltimaConexion")
+                        .HasColumnType("timestamp with time zone");
 
                     b.Property<string>("Version")
                         .HasMaxLength(20)
@@ -268,6 +328,53 @@ namespace LittleCheeseWorks.Api.Data.Migrations
                             Nombre = "Queso-01",
                             Version = "simulador"
                         });
+                });
+
+            modelBuilder.Entity("LittleCheeseWorks.Api.Models.Telemetria", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("bigint");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<long>("Id"));
+
+                    b.Property<int?>("Bateria")
+                        .HasColumnType("integer");
+
+                    b.Property<bool>("ConCarga")
+                        .HasColumnType("boolean");
+
+                    b.Property<double?>("DistanciaCm")
+                        .HasColumnType("double precision");
+
+                    b.Property<string>("Estado")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.Property<DateTime>("Fecha")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<bool>("Obstaculo")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("RobotId")
+                        .HasColumnType("integer");
+
+                    b.Property<double>("Rumbo")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("X")
+                        .HasColumnType("double precision");
+
+                    b.Property<double>("Y")
+                        .HasColumnType("double precision");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RobotId", "Fecha");
+
+                    b.ToTable("Telemetrias", (string)null);
                 });
 
             modelBuilder.Entity("LittleCheeseWorks.Api.Models.Usuario", b =>
@@ -335,6 +442,17 @@ namespace LittleCheeseWorks.Api.Data.Migrations
                     b.Navigation("Robot");
                 });
 
+            modelBuilder.Entity("LittleCheeseWorks.Api.Models.AnalisisIA", b =>
+                {
+                    b.HasOne("LittleCheeseWorks.Api.Models.Usuario", "Usuario")
+                        .WithMany()
+                        .HasForeignKey("UsuarioId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Usuario");
+                });
+
             modelBuilder.Entity("LittleCheeseWorks.Api.Models.Cuarto", b =>
                 {
                     b.HasOne("LittleCheeseWorks.Api.Models.Usuario", "Usuario")
@@ -392,6 +510,17 @@ namespace LittleCheeseWorks.Api.Data.Migrations
                         .IsRequired();
 
                     b.Navigation("Cuarto");
+                });
+
+            modelBuilder.Entity("LittleCheeseWorks.Api.Models.Telemetria", b =>
+                {
+                    b.HasOne("LittleCheeseWorks.Api.Models.Robot", "Robot")
+                        .WithMany()
+                        .HasForeignKey("RobotId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Robot");
                 });
 
             modelBuilder.Entity("LittleCheeseWorks.Api.Models.Cuarto", b =>

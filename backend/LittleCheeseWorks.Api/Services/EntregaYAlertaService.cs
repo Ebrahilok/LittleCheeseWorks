@@ -167,6 +167,9 @@ public class AlertaService(IAlertaRepository alertas, IEntregaRepository entrega
         ["OBJECT_DETECTED"] = "Objeto detectado en el camino.",
     };
 
+    public static string DescripcionDe(string codigo) =>
+        Descripciones.GetValueOrDefault(codigo, $"Falla reportada por el robot: {codigo}.");
+
     public async Task<List<AlertaDto>> ListarAsync(int usuarioId, bool soloPendientes, int limite) =>
         (await alertas.ListarAsync(usuarioId, soloPendientes, Math.Clamp(limite, 1, 200))).Select(ADto).ToList();
 
@@ -176,7 +179,7 @@ public class AlertaService(IAlertaRepository alertas, IEntregaRepository entrega
                       ?? throw ReglaNegocioException.NoEncontrado("La entrega");
         var codigo = dto.Codigo.Trim().ToUpperInvariant();
         var descripcion = string.IsNullOrWhiteSpace(dto.Descripcion)
-            ? Descripciones.GetValueOrDefault(codigo, $"Falla reportada por el robot: {codigo}.")
+            ? DescripcionDe(codigo)
             : dto.Descripcion.Trim();
 
         var alerta = new Alerta
