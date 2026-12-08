@@ -1,0 +1,340 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>El Pequeño Queso Trabaja · Tablero de la feria</title>
+<!-- Tablero para la feria: robot en vivo (SignalR) + métricas + análisis con IA.
+     Lo sirve la misma API en /feria/, así que funciona sin internet (salvo el botón de IA). -->
+<style>
+  :root {
+    --naranja: #E8590C; --naranja-osc: #B8430A; --crema: #FFF0E6; --fondo: #F6F4F0;
+    --texto: #1F2328; --suave: #5F6670; --borde: #E6E0D6; --verde: #2E7D32; --rojo: #C62828;
+    --azul: #1565C0; --ambar: #EF8F00; --piso: #FBF8F1;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--texto); }
+  header { display: flex; align-items: center; gap: 16px; padding: 14px 24px; background: #fff; border-bottom: 1px solid var(--borde); }
+  header h1 { margin: 0; font-size: 22px; letter-spacing: -0.01em; }
+  header h1 span { color: var(--naranja); }
+  .queso { width: 34px; height: 34px; }
+  .estado-red { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--suave); }
+  .punto { width: 10px; height: 10px; border-radius: 50%; background: #B0B0B0; }
+  .punto.vivo { background: var(--verde); box-shadow: 0 0 0 0 rgba(46,125,50,.5); animation: latido 1.6s infinite; }
+  @keyframes latido { 70% { box-shadow: 0 0 0 10px rgba(46,125,50,0); } 100% { box-shadow: 0 0 0 0 rgba(46,125,50,0); } }
+  main { display: grid; grid-template-columns: minmax(380px, 1.05fr) 1fr; gap: 16px; padding: 16px 24px 24px; }
+  .tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 16px; padding: 16px 18px; }
+  .tarjeta h2 { margin: 0 0 10px; font-size: 15px; text-transform: uppercase; letter-spacing: .06em; color: var(--suave); }
+  .columna { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+  #mapa { width: 100%; aspect-ratio: 1; display: block; }
+  .leyenda { display: flex; flex-wrap: wrap; gap: 14px; font-size: 13px; color: var(--suave); margin-top: 8px; }
+  .leyenda i { display: inline-block; width: 11px; height: 11px; border-radius: 3px; margin-right: 5px; vertical-align: -1px; }
+  .vivo-info { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+  .chip { background: var(--fondo); border-radius: 10px; padding: 8px 10px; }
+  .chip b { display: block; font-size: 17px; }
+  .chip small { color: var(--suave); font-size: 12px; }
+  .cifras { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .cifra { text-align: center; padding: 6px 0; }
+  .cifra b { display: block; font-size: 34px; font-weight: 800; letter-spacing: -0.02em; }
+  .cifra small { color: var(--suave); font-size: 13px; }
+  #horas { width: 100%; height: 150px; display: block; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; }
+  td { padding: 7px 4px; border-bottom: 1px solid #F1ECE4; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; color: var(--suave); }
+  td.tasa { text-align: right; font-weight: 700; width: 64px; }
+  .ia { border-color: #F6C7A6; background: linear-gradient(180deg, #FFF7F1 0%, #fff 140px); }
+  .ia .titular { font-size: 26px; font-weight: 800; color: var(--naranja-osc); line-height: 1.2; margin: 4px 0 8px; }
+  .ia .resumen { font-size: 16px; line-height: 1.5; margin: 0 0 12px; }
+  .lista { display: grid; gap: 10px; }
+  .item { display: grid; grid-template-columns: 26px 1fr; gap: 8px; align-items: start; }
+  .item b { font-size: 15px; }
+  .item p { margin: 2px 0 0; font-size: 14px; line-height: 1.45; }
+  .item .ev { color: var(--suave); font-size: 13px; }
+  .icono { width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 13px; font-weight: 800; margin-top: 1px; }
+  .prio { font-size: 11px; font-weight: 800; text-transform: uppercase; color: #fff; border-radius: 6px; padding: 2px 6px; margin-right: 6px; vertical-align: 1px; }
+  .curioso { margin-top: 14px; padding: 12px 14px; background: var(--crema); border-radius: 12px; font-size: 15px; }
+  .pie { color: var(--suave); font-size: 12px; margin-top: 10px; }
+  .botones { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button { font: inherit; font-weight: 700; border: 0; border-radius: 10px; padding: 10px 16px; cursor: pointer; background: var(--naranja); color: #fff; }
+  button.sec { background: var(--crema); color: var(--naranja-osc); }
+  button:disabled { opacity: .55; cursor: wait; }
+  select { font: inherit; padding: 8px 10px; border-radius: 10px; border: 1px solid var(--borde); background: #fff; }
+  .aviso { background: #FDECEA; color: var(--rojo); border-radius: 10px; padding: 10px 12px; font-size: 14px; display: none; }
+  .demo { background: var(--crema); color: var(--naranja-osc); border-radius: 10px; padding: 8px 12px; font-size: 13px; display: none; }
+  #login { position: fixed; inset: 0; background: rgba(31,35,40,.55); display: grid; place-items: center; }
+  #login form { background: #fff; border-radius: 18px; padding: 26px; width: 340px; display: grid; gap: 12px; }
+  #login h2 { margin: 0; }
+  #login input { font: inherit; padding: 11px 12px; border: 1px solid var(--borde); border-radius: 10px; }
+  .oculto { display: none !important; }
+  .pensando { display: inline-flex; gap: 4px; }
+  .pensando i { width: 7px; height: 7px; border-radius: 50%; background: var(--naranja); animation: brinco 1s infinite; }
+  .pensando i:nth-child(2) { animation-delay: .15s; } .pensando i:nth-child(3) { animation-delay: .3s; }
+  @keyframes brinco { 50% { transform: translateY(-5px); opacity: .5; } }
+  @media (max-width: 1000px) { main { grid-template-columns: 1fr; } .cifra b { font-size: 26px; } }
+</style>
+</head>
+<body>
+<header>
+  <svg class="queso" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 46 L58 22 L58 50 Q32 58 6 50 Z" fill="#FFC94A"/><path d="M6 46 L58 22 L36 12 Z" fill="#FFE08A"/><circle cx="22" cy="46" r="4" fill="#E8A92E"/><circle cx="42" cy="40" r="5" fill="#E8A92E"/><circle cx="50" cy="48" r="3" fill="#E8A92E"/></svg>
+  <h1>El Pequeño Queso <span>Trabaja</span></h1>
+  <div class="estado-red"><div id="led" class="punto"></div><span id="txtRed">Sin conexión</span></div>
+</header>
+
+<main>
+  <section class="columna">
+    <div class="tarjeta">
+      <h2 id="tituloMapa">Robot en vivo</h2>
+      <svg id="mapa" viewBox="0 0 100 100"></svg>
+      <div class="leyenda">
+        <span><i style="background:#43A047"></i>Base</span>
+        <span><i style="background:#7B1FA2"></i>Puntos guardados</span>
+        <span><i style="background:rgba(198,40,40,.35)"></i>Zonas con fallas</span>
+        <span><i style="background:#1565C0"></i>Robot y recorrido</span>
+      </div>
+      <div class="vivo-info">
+        <div class="chip"><small>Estado</small><b id="vEstado">—</b></div>
+        <div class="chip"><small>Posición</small><b id="vPos">—</b></div>
+        <div class="chip"><small>Al frente</small><b id="vDist">—</b></div>
+        <div class="chip"><small>Batería</small><b id="vBat">—</b></div>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <h2>Entregas por hora del día</h2>
+      <svg id="horas" viewBox="0 0 480 150" preserveAspectRatio="none"></svg>
+    </div>
+  </section>
+
+  <section class="columna">
+    <div class="aviso" id="aviso"></div>
+    <div class="demo" id="demo"></div>
+    <div class="tarjeta">
+      <div class="botones" style="justify-content:space-between;margin-bottom:8px">
+        <h2 style="margin:0">Métricas</h2>
+        <select id="dias"><option value="7">Últimos 7 días</option><option value="30" selected>Últimos 30 días</option><option value="90">Últimos 90 días</option></select>
+      </div>
+      <div class="cifras">
+        <div class="cifra"><b id="cTotal">—</b><small>Entregas</small></div>
+        <div class="cifra"><b id="cExito" style="color:var(--verde)">—</b><small>Terminaron bien</small></div>
+        <div class="cifra"><b id="cTiempo">—</b><small>Tiempo típico</small></div>
+        <div class="cifra"><b id="cDist">—</b><small>Metros recorridos</small></div>
+      </div>
+    </div>
+    <div class="tarjeta">
+      <h2>Destinos</h2>
+      <table id="destinos"></table>
+    </div>
+    <div class="tarjeta ia">
+      <div class="botones" style="justify-content:space-between">
+        <h2 style="margin:0">Análisis con inteligencia artificial</h2>
+        <div class="botones">
+          <button class="sec" id="btnDemo" title="Crea o borra viajes de demostración">Datos demo</button>
+          <button id="btnIA">Analizar con IA</button>
+        </div>
+      </div>
+      <div id="ia"><p class="resumen" style="color:var(--suave)">La IA lee las métricas del robot, busca patrones y propone mejoras. Pulsa “Analizar con IA”.</p></div>
+    </div>
+  </section>
+</main>
+
+<div id="login">
+  <form id="formLogin">
+    <h2>Entrar al tablero</h2>
+    <input id="email" type="email" placeholder="Correo" autocomplete="username" required>
+    <input id="password" type="password" placeholder="Contraseña" autocomplete="current-password" required>
+    <div class="aviso" id="avisoLogin"></div>
+    <button type="submit">Entrar</button>
+  </form>
+</div>
+
+<script src="signalr.min.js"></script>
+<script>
+const $ = (id) => document.getElementById(id);
+const NS = 'http://www.w3.org/2000/svg';
+const ETIQUETA = { ESPERANDO_CARGA: 'Esperando carga', LISTO: 'Listo', EN_RUTA: 'En camino', OBSTACULO: 'Obstáculo',
+  ENTREGANDO: 'Entregando', REGRESANDO: 'Regresando', ERROR: 'Error', PARO: 'Paro' };
+let token = sessionStorage.getItem('tokenFeria');
+let cuarto = { anchoM: 2, largoM: 2, baseX: 0.25, baseY: 0.25 };
+let puntos = [], zonas = [], rastro = [], robotVivo = null, robotId = null, conexion = null, ultimaLectura = 0;
+
+// ─────────── API ───────────
+async function api(metodo, ruta, cuerpo) {
+  const r = await fetch('/api' + ruta, {
+    method: metodo,
+    headers: { 'Content-Type': 'application/json', ...(token ? { Authorization: 'Bearer ' + token } : {}) },
+    body: cuerpo ? JSON.stringify(cuerpo) : undefined,
+  });
+  const j = await r.json().catch(() => null);
+  if (r.status === 401 && ruta !== '/auth/login') { salir(); throw new Error('La sesión venció. Entra otra vez.'); }
+  if (!r.ok || !j?.exito) throw new Error(j?.errores?.join(' ') || j?.mensaje || 'Error ' + r.status);
+  return j.datos;
+}
+function aviso(texto) { $('aviso').textContent = texto || ''; $('aviso').style.display = texto ? 'block' : 'none'; }
+function salir() { token = null; sessionStorage.removeItem('tokenFeria'); $('login').classList.remove('oculto'); }
+
+$('formLogin').onsubmit = async (ev) => {
+  ev.preventDefault();
+  try {
+    const d = await api('POST', '/auth/login', { email: $('email').value, password: $('password').value });
+    token = d.tokenAcceso; sessionStorage.setItem('tokenFeria', token);
+    $('login').classList.add('oculto'); $('avisoLogin').style.display = 'none';
+    iniciar();
+  } catch (e) { $('avisoLogin').textContent = e.message; $('avisoLogin').style.display = 'block'; }
+};
+
+// ─────────── Mapa del cuarto ───────────
+// Todo se dibuja en metros desde la esquina del cuarto; el robot manda su posición desde la base.
+function escala() { const m = Math.max(cuarto.anchoM, cuarto.largoM); return { s: 92 / m, ox: 4 + (92 - cuarto.anchoM * 92 / m) / 2, oy: 4 + (92 - cuarto.largoM * 92 / m) / 2 }; }
+function el(tag, attrs, padre) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); padre?.appendChild(e); return e; }
+function dibujarMapa() {
+  const svg = $('mapa'); svg.innerHTML = '';
+  const { s, ox, oy } = escala(); const X = (m) => ox + m * s, Y = (m) => oy + m * s;
+  el('rect', { x: X(0), y: Y(0), width: cuarto.anchoM * s, height: cuarto.largoM * s, rx: 1.2, fill: 'var(--piso)', stroke: '#CFC6B8', 'stroke-width': .6 }, svg);
+  for (let i = 0.5; i < Math.max(cuarto.anchoM, cuarto.largoM); i += 0.5) {   // cuadrícula de 50 cm
+    if (i < cuarto.anchoM) el('line', { x1: X(i), y1: Y(0), x2: X(i), y2: Y(cuarto.largoM), stroke: '#EEE7DB', 'stroke-width': .3 }, svg);
+    if (i < cuarto.largoM) el('line', { x1: X(0), y1: Y(i), x2: X(cuarto.anchoM), y2: Y(i), stroke: '#EEE7DB', 'stroke-width': .3 }, svg);
+  }
+  const maxProb = Math.max(1, ...zonas.map(z => z.problemas));
+  for (const z of zonas) el('rect', { x: X(z.x - .25), y: Y(z.y - .25), width: .5 * s, height: .5 * s, rx: 1, fill: `rgba(198,40,40,${0.12 + 0.4 * z.problemas / maxProb})` }, svg);
+  el('circle', { cx: X(cuarto.baseX), cy: Y(cuarto.baseY), r: 3.2, fill: 'rgba(67,160,71,.35)', stroke: '#43A047', 'stroke-width': .6 }, svg);
+  for (const p of puntos) {
+    el('circle', { cx: X(p.x), cy: Y(p.y), r: 1.6, fill: '#7B1FA2' }, svg);
+    const t = el('text', { x: X(p.x) + 2.4, y: Y(p.y) + 1.2, 'font-size': 3.2, fill: '#4A1268', 'font-weight': 600 }, svg); t.textContent = p.nombre;
+  }
+  if (rastro.length > 1) el('polyline', { points: rastro.map(r => `${X(r.x)},${Y(r.y)}`).join(' '), fill: 'none', stroke: 'rgba(21,101,192,.45)', 'stroke-width': .8, 'stroke-linejoin': 'round' }, svg);
+  if (robotVivo) {
+    const px = X(robotVivo.x + cuarto.baseX), py = Y(robotVivo.y + cuarto.baseY);
+    const g = el('g', { transform: `translate(${px} ${py}) rotate(${robotVivo.rumbo * 180 / Math.PI})` }, svg);
+    if (robotVivo.obstaculo) el('circle', { r: 6, fill: 'rgba(239,143,0,.25)' }, g);
+    el('rect', { x: -3, y: -2.6, width: 6, height: 5.2, rx: 1.2, fill: '#1565C0' }, g);
+    el('polygon', { points: '3.4,-1.6 5.6,0 3.4,1.6', fill: '#FFC107' }, g);
+    if (robotVivo.conCarga) el('rect', { x: -1.4, y: -1.4, width: 2.8, height: 2.8, rx: .5, fill: '#FFA000' }, g);
+  }
+}
+
+function pintarVivo(t) {
+  robotVivo = t; ultimaLectura = Date.now();
+  rastro.push({ x: t.x + cuarto.baseX, y: t.y + cuarto.baseY }); if (rastro.length > 240) rastro.shift();
+  $('vEstado').textContent = ETIQUETA[t.estado] || t.estado;
+  $('vEstado').style.color = ['ERROR', 'PARO'].includes(t.estado) ? 'var(--rojo)' : t.estado === 'OBSTACULO' ? 'var(--ambar)' : 'var(--texto)';
+  $('vPos').textContent = `${(t.x + cuarto.baseX).toFixed(2)}, ${(t.y + cuarto.baseY).toFixed(2)} m`;
+  $('vDist').textContent = t.distanciaCm == null ? 'libre' : `${Math.round(t.distanciaCm)} cm`;
+  $('vBat').textContent = t.bateria == null ? 'sin medir' : t.bateria + ' %';
+  dibujarMapa(); redVivo();
+}
+function redVivo() {
+  const vivo = Date.now() - ultimaLectura < 10000;
+  $('led').classList.toggle('vivo', vivo);
+  $('txtRed').textContent = robotId == null ? 'Sin robot registrado' : vivo ? 'Robot conectado a la API' : conexion ? 'Esperando al robot…' : 'Sin conexión';
+}
+setInterval(redVivo, 2000);
+
+// ─────────── Métricas ───────────
+const pct = (v) => v == null ? '—' : Math.round(v * 100) + ' %';
+const dur = (s) => s == null ? '—' : s < 60 ? Math.round(s) + ' s' : `${Math.floor(s / 60)} min ${Math.round(s % 60)} s`;
+function dibujarHoras(porHora) {
+  const svg = $('horas'); svg.innerHTML = '';
+  const max = Math.max(1, ...porHora.map(h => h.total)), w = 480 / 24;
+  porHora.forEach((h, i) => {
+    const alto = (h.total / max) * 118, x = i * w + 2;
+    el('rect', { x, y: 128 - alto, width: w - 4, height: Math.max(alto, 1.5), rx: 3, fill: h.total ? '#E8590C' : '#EDE6DB' }, svg);
+    if (h.fallidas) { const af = (h.fallidas / max) * 118; el('rect', { x, y: 128 - af, width: w - 4, height: af, rx: 2, fill: '#C62828' }, svg); }
+    if (i % 3 === 0) { const t = el('text', { x: x + (w - 4) / 2, y: 145, 'text-anchor': 'middle', 'font-size': 11, fill: '#5F6670' }, svg); t.textContent = i + 'h'; }
+  });
+}
+async function cargarMetricas() {
+  const m = await api('GET', '/analisis/metricas?dias=' + $('dias').value);
+  $('cTotal').textContent = m.totales.total;
+  $('cExito').textContent = pct(m.totales.tasaExito);
+  $('cTiempo').textContent = dur(m.duracion?.medianaSeg);
+  $('cDist').textContent = m.telemetria ? m.telemetria.distanciaRecorridaM.toFixed(1) : '—';
+  $('demo').textContent = m.totales.demo ? `${m.totales.demo} de ${m.totales.total} entregas son datos de demostración (generados para enseñar el análisis).` : '';
+  $('demo').style.display = m.totales.demo ? 'block' : 'none';
+  dibujarHoras(m.porHora);
+  $('destinos').innerHTML = m.destinos.slice(0, 6).map(d =>
+    `<tr><td>${escapar(d.nombre)}</td><td class="num">${d.total} viajes</td><td class="num">${dur(d.promedioSeg)}</td>` +
+    `<td class="tasa" style="color:${(d.tasaExito ?? 1) < .8 ? 'var(--rojo)' : 'var(--verde)'}">${pct(d.tasaExito)}</td></tr>`).join('')
+    || '<tr><td style="color:var(--suave)">Todavía no hay entregas en este periodo.</td></tr>';
+  zonas = m.zonasProblema; dibujarMapa();
+  $('btnIA').disabled = m.totales.total < 3;
+}
+function escapar(t) { const d = document.createElement('div'); d.textContent = t ?? ''; return d.innerHTML; }
+
+// ─────────── IA ───────────
+const COLOR = { positivo: '#2E7D32', problema: '#C62828', neutral: '#1565C0', alta: '#C62828', media: '#EF8F00', baja: '#5F6670' };
+const SIGNO = { positivo: '✓', problema: '!', neutral: 'i' };
+function pintarIA(a) {
+  if (!a) return;
+  const r = a.resultado;
+  $('ia').innerHTML = `
+    <div class="titular">${escapar(r.titular)}</div>
+    <p class="resumen">${escapar(r.resumen)}</p>
+    <div class="lista">${r.hallazgos.map(h => `
+      <div class="item"><div class="icono" style="background:${COLOR[h.tipo]}">${SIGNO[h.tipo]}</div>
+      <div><b>${escapar(h.titulo)}</b><p>${escapar(h.detalle)}</p><p class="ev">${escapar(h.evidencia)}</p></div></div>`).join('')}
+    </div>
+    <h2 style="margin:16px 0 8px">Recomendaciones</h2>
+    <div class="lista">${r.recomendaciones.map(x => `
+      <div class="item"><div></div><div><b><span class="prio" style="background:${COLOR[x.prioridad]}">${x.prioridad}</span>${escapar(x.accion)}</b>
+      <p class="ev">${escapar(x.motivo)}</p></div></div>`).join('')}
+    </div>
+    ${r.datoCurioso ? `<div class="curioso">💡 ${escapar(r.datoCurioso)}</div>` : ''}
+    <div class="pie">${escapar(r.calidadDatos)} · Generado ${new Date(a.fecha).toLocaleString('es-MX')} con ${escapar(a.modelo)}</div>`;
+}
+$('btnIA').onclick = async () => {
+  const b = $('btnIA'); b.disabled = true; b.innerHTML = 'Pensando <span class="pensando"><i></i><i></i><i></i></span>'; aviso('');
+  try { pintarIA(await api('POST', '/analisis/ia?dias=' + $('dias').value)); }
+  catch (e) { aviso(e.message); }
+  finally { b.disabled = false; b.textContent = 'Analizar con IA'; }
+};
+$('btnDemo').onclick = async () => {
+  const borrar = !confirm('¿Crear 3 semanas de viajes de demostración?\n\nAceptar = crear · Cancelar = ver opción de borrar');
+  try {
+    if (!borrar) await api('POST', '/analisis/datos-demo?dias=21');
+    else if (confirm('¿Borrar todos los datos de demostración?')) await api('DELETE', '/analisis/datos-demo');
+    await cargarMetricas();
+  } catch (e) { aviso(e.message); }
+};
+$('dias').onchange = () => cargarMetricas().catch(e => aviso(e.message));
+
+// ─────────── Arranque ───────────
+async function iniciar() {
+  aviso('');
+  try {
+    const cuartos = await api('GET', '/cuartos');
+    if (cuartos.length) {
+      cuarto = cuartos[0];
+      $('tituloMapa').textContent = `Robot en vivo · ${cuarto.nombre} (${cuarto.anchoM} × ${cuarto.largoM} m)`;
+      puntos = await api('GET', '/puntos?cuartoId=' + cuarto.id);
+    }
+    const robots = await api('GET', '/robots');
+    const r = robots.find(x => x.enLinea) || robots.find(x => x.tieneClave) || robots[0];
+    if (r) {
+      robotId = r.id;
+      const hist = await api('GET', `/robots/${r.id}/telemetria?minutos=5`);
+      hist.forEach(t => rastro.push({ x: t.x + cuarto.baseX, y: t.y + cuarto.baseY }));
+      if (r.ultima) { robotVivo = r.ultima; ultimaLectura = r.enLinea ? Date.now() : 0; }
+    }
+    dibujarMapa(); redVivo();
+    await cargarMetricas();
+    pintarIA(await api('GET', '/analisis/ia/ultimo'));
+    conectarTiempoReal();
+  } catch (e) { aviso(e.message); }
+}
+async function conectarTiempoReal() {
+  if (robotId == null || conexion) return;
+  conexion = new signalR.HubConnectionBuilder()
+    .withUrl('/hubs/robots', { accessTokenFactory: () => token })
+    .withAutomaticReconnect()
+    .build();
+  conexion.on('telemetria', pintarVivo);
+  conexion.on('alerta', () => cargarMetricas().catch(() => {}));
+  conexion.onreconnected(() => conexion.invoke('Seguir', robotId));
+  await conexion.start();
+  await conexion.invoke('Seguir', robotId);
+  redVivo();
+}
+dibujarMapa();
+if (token) { $('login').classList.add('oculto'); iniciar(); }
+</script>
+</body>
+</html>

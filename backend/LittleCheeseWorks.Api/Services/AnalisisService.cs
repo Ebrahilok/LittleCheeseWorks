@@ -121,9 +121,10 @@ public class AnalisisService(IAnalisisRepository repo, IRobotRepository robots, 
     // De la telemetría real del robot: distancia recorrida, tiempo en movimiento, obstáculos y batería
     private async Task<TelemetriaMetricaDto?> MetricasTelemetriaAsync(List<Entrega> entregas, bool global, DateTime desde)
     {
-        var ids = global
-            ? (await robots.ListarAsync(false)).Select(r => r.Id).ToList()
-            : entregas.Where(e => !e.EsDemo).Select(e => e.RobotId).Distinct().ToList();
+        // Los robots se comparten: si el usuario no ha hecho entregas reales, se usan los robots con clave
+        var ids = global ? [] : entregas.Where(e => !e.EsDemo).Select(e => e.RobotId).Distinct().ToList();
+        if (ids.Count == 0)
+            ids = (await robots.ListarAsync(false)).Where(r => global || r.ClaveHash != null).Select(r => r.Id).ToList();
         if (ids.Count == 0) return null;
         var lecturas = await robots.TelemetriaDeRobotsAsync(ids, desde);
         if (lecturas.Count == 0) return null;

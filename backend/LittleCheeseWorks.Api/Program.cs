@@ -179,7 +179,13 @@ using (var scope = app.Services.CreateScope())
 }
 
 app.UseMiddleware<ManejoErroresMiddleware>();
-app.UseDefaultFiles(new DefaultFilesOptions { RequestPath = "/feria" });
+// /feria sin diagonal final -> /feria/ (si no, el navegador no encuentra signalr.min.js)
+app.Use(async (ctx, next) =>
+{
+    if (ctx.Request.Path.Value == "/feria") { ctx.Response.Redirect("/feria/"); return; }
+    await next();
+});
+app.UseDefaultFiles();     // /feria/ -> /feria/index.html
 app.UseStaticFiles();       // wwwroot/feria: tablero para la feria
 app.UseSwagger();
 app.UseSwaggerUI(o =>
