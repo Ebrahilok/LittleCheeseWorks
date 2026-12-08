@@ -42,6 +42,11 @@ const float AJUSTE_GIRO = 1.0;
 // (El ruido de los motores llego a sumar pulsos falsos y el robot "dejaba de moverse"
 // en su calculo.) Poner true cuando los sensores funcionen.
 const bool USAR_SENSORES = false;
+// Robot conectado: con true manda su estado a la API cada INTERVALO_API_MS (ver conexion_api.h).
+// Necesita URL_API y CLAVE_API en credenciales.h. Apagado hasta probarlo en el robot.
+const bool USAR_API = false;
+const unsigned long INTERVALO_API_MS = 1000;
+const char* VERSION_FIRMWARE = "mini-1.1";
 
 // ---------------- Ajustes (medir y corregir con el robot real) ----------------
 const char* RED = "RobotCarga";
@@ -55,6 +60,13 @@ const char* CLAVE = "robot1234";
 const char* RED_CASA = "";
 const char* CLAVE_CASA = "";
 const IPAddress IP_CASA(192, 168, 1, 50);
+#endif
+// Si credenciales.h es de antes y no trae los datos de la API, quedan vacios
+#ifndef URL_API
+#define URL_API ""
+#endif
+#ifndef CLAVE_API
+#define CLAVE_API ""
 #endif
 
 const float DIAMETRO_LLANTA = 0.065;   // m
@@ -94,6 +106,9 @@ bool avisoBateria = false;
 
 WebSocketsServer ws(81);
 int clientes = 0;
+
+#include "conexion_api.h"
+extern float ultimaDistancia;   // se define mas abajo, junto al sonar
 
 // ---------------- Sensores de rueda ----------------
 volatile long pulsosIzq = 0, pulsosDer = 0;
@@ -198,6 +213,7 @@ void enviarStatus() {
   String s;
   serializeJson(j, s);
   ws.broadcastTXT(s);
+  if (USAR_API) tomarFoto({NOMBRE_ESTADO[estado], x, y, rumbo, ultimaDistancia, b, conCarga, obstaculo});
 }
 
 void enviarError(const char* codigo) {
@@ -207,6 +223,7 @@ void enviarError(const char* codigo) {
   String s;
   serializeJson(j, s);
   ws.broadcastTXT(s);
+  avisarEventoApi(codigo);
   Serial.printf("Evento: %s\n", codigo);
 }
 
@@ -535,6 +552,7 @@ void setup() {
   web.on("/", paginaControl);
   web.on("/m", comandoManual);
   web.begin();
+  iniciarApi();
 
   Serial.println("\n== Robot mini ==");
   Serial.printf("Motivo del arranque: %s\n", motivoReinicio());
