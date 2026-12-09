@@ -2,12 +2,29 @@
 
 Tareas pendientes, de la más pequeña a la más grande. Al terminar una, se borra de aquí y se anota en la nota de cierre de `ritual.md`.
 
+## Entrega del parcial (requisitos del profesor)
+Requisitos: app en React Native con separación de responsabilidades y backend con Controllers, Services y Repositories. Revisiones finales del 14 al 16 de diciembre de 2026.
+- [ ] Hacer `git push`: `main` va 2 commits adelante de `origin/main` (más los cambios de hoy) y el último push fue rechazado (403). Hay que pedir a Ebrahilok que agregue como colaborador a la cuenta con la que se sube.
+- [ ] Confirmar que cada documento semanal diga qué hizo cada integrante (el profesor lo pide). Falta el `.docx` de `docs/semana-3/`, solo está el PDF.
+- [ ] Avisar al profesor los integrantes del equipo (máximo 3).
+
 ## Semana 4: entregas, historial y alertas
 El 06/12 pasaron la revisión de tipos, las 27 pruebas de la app, la compilación del backend y una prueba de los endpoints de entregas y alertas contra PostgreSQL.
 - [ ] Probar en la app (celular o emulador) con la API y el simulador: mandar el robot y ver que la entrega se cierre como Entregada, Cancelada (PARO) y Fallida (perder ubicación), con objetos y alertas guardados. La parte de la API ya se probó el 06/12 contra PostgreSQL 17 (ver `ritual.md`).
 - [ ] Probar lo mismo con el robot mini real por WebSocket.
 - [ ] Revisar en el celular que quepan las 6 pestañas (se agregó Historial).
 - [ ] Tomar capturas (historial, detalle de entrega, alertas, Swagger) y agregarlas al documento de la semana 4.
+
+## Diseño de la app
+- [ ] Cambiar un poco el diseño: revisar colores y tipografía en `app/src/constants/Theme.ts`, la tarjeta y los botones en `app/src/shared/components/Ui.tsx`, y el aspecto de las pestañas. Hacerlo con las capturas de la semana 4 a la mano para comparar antes y después.
+
+## Calidad del código (recomendaciones)
+- [ ] Backend: subir `System.Security.Cryptography.Pkcs` a una versión sin vulnerabilidades (`dotnet build` avisa NU1902 y NU1903). Es una dependencia indirecta; se corrige agregándola con una versión más nueva en el `.csproj`.
+- [ ] Backend: agregar pruebas de integración de los controllers con `WebApplicationFactory` y una base temporal. Hoy solo se prueban los services con repositorios falsos.
+- [ ] Backend: agregar `dotnet test` al flujo de GitHub Actions, junto al APK, para que las pruebas corran en cada push.
+- [ ] Backend: restringir CORS a los orígenes que se usen. Hoy permite cualquiera (`AllowAnyOrigin`), aceptable en desarrollo pero no para entregar.
+- [ ] App: agregar `npm run typecheck` y `npm test` al mismo flujo de GitHub Actions.
+- [ ] App: pruebas de los contextos de cuartos y entregas (hoy solo hay del robot y de las entregas).
 
 ## Robot mini (firmware)
 - [ ] Calibrar el avance: prueba `f` en el piso, medir con cinta y corregir `V_MAX_RUEDA` (nuevo = actual × medido / estimado).

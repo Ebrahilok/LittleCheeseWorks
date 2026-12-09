@@ -1,0 +1,68 @@
+using LittleCheeseWorks.Api.Data;
+using LittleCheeseWorks.Api.Models;
+using Microsoft.EntityFrameworkCore;
+
+namespace LittleCheeseWorks.Api.Repositories;
+
+// Semana 4: entregas, objetos detectados y alertas.
+// Igual que en cuartos y puntos, todo se filtra por el usuario del token.
+
+public interface IEntregaRepository
+{
+    Task<List<Entrega>> ListarAsync(int usuarioId, string? estado, DateTime? desde, int limite);
+    Task<Entrega?> ObtenerAsync(int id, int usuarioId);
+    Task<Entrega?> ObtenerDetalleAsync(int id, int usuarioId);
+    Task<List<Entrega>> ActivasAsync(int usuarioId);
+    Task<List<Entrega>> TodasAsync(int usuarioId);
+    Task<bool> ExisteRobotAsync(int robotId);
+    Task AgregarAsync(Entrega entrega);
+    Task AgregarObjetoAsync(ObjetoDetectado objeto);
+    Task GuardarCambiosAsync();
+}
+
+public class EntregaRepository(AppDbContext db) : IEntregaRepository
+{
+    private IQueryable<Entrega> ConDatos() =>
+        db.Entregas.Include(e => e.Robot).Include(e => e.Punto).Include(e => e.Objetos);
+
+    public Task<List<Entrega>> ListarAsync(int usuarioId, string? estado, DateTime? desde, int limite) =>
+        ConDatos().AsNoTracking()
+            .Where(e => e.UsuarioId == usuarioId
+                        && (estado == null || e.Estado == estado)
+                        && (desde == null || e.FechaInicio >= desde))
+            .OrderByDescending(e => e.FechaInicio)
+            .Take(limite)
+            .ToListAsync();
+
+    public Task<Entrega?> ObtenerAsync(int id, int usuarioId) =>
+        ConDatos().FirstOrDefaultAsync(e => e.Id == id && e.UsuarioId == usuarioId);
+
+    public Task<Entrega?> ObtenerDetalleAsync(int id, int usuarioId) =>
+        ConDatos().AsNoTracking().FirstOrDefaultAsync(e => e.Id == id && e.UsuarioId == usuarioId);
+
+    // Las que siguen abiertas (Pendiente o EnRuta)
+    public Task<List<Entrega>> ActivasAsync(int usuarioId) =>
+        db.Entregas.Where(e => e.UsuarioId == usuarioId
+                               && (e.Estado == EstadosEntrega.Pendiente || e.Estado == EstadosEntrega.EnRuta))
+            .ToListAsync();
+
+    public Task<List<Entrega>> TodasAsync(int usuarioId) =>
+        db.Entregas.AsNoTracking().Where(e => e.UsuarioId == usuarioId).ToListAsync();
+
+    public Task<bool> ExisteRobotAsync(int robotId) =>
+        db.Robots.AnyAsync(r => r.Id == robotId && r.Activo);
+
+    public async Task AgregarAsync(Entrega entrega)
+    {
+        db.Entregas.Add(entrega);
+        await db.SaveChangesAsync();
+    }
+
+    public async Task AgregarObjetoAsync(ObjetoDetectado objeto)
+    {
+        db.ObjetosDetectados.Add(objeto);
+        await db.SaveChangesAsync();
+    }
+
+    public Task GuardarCambiosAsync() => db.SaveChangesAsync();
+}

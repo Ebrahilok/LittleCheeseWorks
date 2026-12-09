@@ -5,7 +5,7 @@ import { useCuarto } from '@/features/cuarto/CuartoContext';
 import { useRobot } from '@/features/robot/RobotContext';
 import { describirEvento, EVENTOS } from '@/features/robot/modelo';
 import type { EventoRobot, StatusRobot } from '@/features/robot/modelo';
-import { mensajeDeError } from '@/shared/api/axiosInstance';
+import { mensajeDeError } from '@/shared/api/errores';
 import { entregasApi, entregasLocal } from './entregasApi';
 import type { AlertaGuardada, Entrega, EntregaDetalle, EntregasRepo, Resumen } from './entregasApi';
 import { detectarCambio, puntoDelDestino } from './seguimiento';

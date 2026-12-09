@@ -3,7 +3,8 @@ import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } fr
 import { Link } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/features/auth/AuthContext';
-import { mensajeDeError, servidorActual } from '@/shared/api/axiosInstance';
+import { servidorActual } from '@/shared/api/servidor';
+import { mensajeDeError } from '@/shared/api/errores';
 import { Aviso, BotonAccion, CampoTexto } from '@/shared/components/Ui';
 import { Colores } from '@/constants/Theme';
 

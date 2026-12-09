@@ -1,4 +1,4 @@
-// Modelo del robot y protocolo JSON (igual al de la versión Flutter y al firmware).
+// Modelo del robot y protocolo JSON (igual al del firmware).
 // Coordenadas en metros respecto a la base: +x a la derecha, +y hacia abajo.
 
 export interface Punto {

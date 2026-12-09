@@ -3,7 +3,7 @@ import type { ReactNode } from 'react';
 import { useAuth } from '@/features/auth/AuthContext';
 import { CUARTO_ESTANDAR, cuartoValido, LADO_MAX, LADO_MIN } from '@/features/robot/modelo';
 import type { Punto } from '@/features/robot/modelo';
-import { mensajeDeError } from '@/shared/api/axiosInstance';
+import { mensajeDeError } from '@/shared/api/errores';
 import { cuartoApi, cuartoLocal } from './cuartoApi';
 import type { CuartoGuardado, CuartoRepo, PuntoGuardado } from './cuartoApi';
 

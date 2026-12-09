@@ -6,7 +6,7 @@ import { useCuarto } from '@/features/cuarto/CuartoContext';
 import { useRobot } from '@/features/robot/RobotContext';
 import { CUARTO_CLASE, CUARTO_ESTANDAR } from '@/features/robot/modelo';
 import type { Cuarto } from '@/features/robot/modelo';
-import { servidorActual } from '@/shared/api/axiosInstance';
+import { servidorActual } from '@/shared/api/servidor';
 import { Aviso, BotonAccion, CampoTexto, Tarjeta } from '@/shared/components/Ui';
 import { Colores } from '@/constants/Theme';
 

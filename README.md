@@ -13,7 +13,6 @@ Proyecto de la Universidad Autónoma de Occidente.
 | **Versión de clase: robot mini para 2 × 2 m (~$215 por persona)** | [`docs/robot_mini_2x2.md`](docs/robot_mini_2x2.md) |
 | Modelo 3D del prototipo (Blender) | [`docs/modelo/`](docs/modelo/) |
 | **App móvil en React Native (Expo)** · [descargar APK](https://github.com/Ebrahilok/LittleCheeseWorks/releases/latest) | [`app/`](app/) |
-| Prototipo anterior en Flutter (con visor 3D) | [`app-flutter/`](app-flutter/) |
 | API en ASP.NET Core (.NET 10) con PostgreSQL: login con JWT y CRUD de cuartos y puntos | [`backend/`](backend/) |
 | Sketches para comprobar el cableado | [`firmware/prueba_conexiones/`](firmware/prueba_conexiones/) (robot grande) · [`firmware/prueba_mini/`](firmware/prueba_mini/) (robot mini) |
 | **Firmware del robot mini** (WebSocket con la app, control manual en el navegador y pruebas por Monitor Serie) | [`firmware/robot_mini/`](firmware/robot_mini/) |

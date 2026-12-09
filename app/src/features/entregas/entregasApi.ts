@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { api } from '@/shared/api/axiosInstance';
-import type { ApiResponse } from '@/shared/api/axiosInstance';
+import type { ApiResponse } from '@/shared/api/errores';
 import { aCoordenadasBase, aCoordenadasPared } from '@/features/robot/modelo';
 import type { Cuarto, Punto } from '@/features/robot/modelo';
 import type { EstadoEntrega, EstadoFinal } from './seguimiento';

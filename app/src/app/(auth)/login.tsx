@@ -4,7 +4,8 @@ import { Link } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/features/auth/AuthContext';
-import { cargarServidor, guardarServidor, mensajeDeError } from '@/shared/api/axiosInstance';
+import { cargarServidor, guardarServidor } from '@/shared/api/servidor';
+import { mensajeDeError } from '@/shared/api/errores';
 import { Aviso, BotonAccion, CampoTexto } from '@/shared/components/Ui';
 import { Colores } from '@/constants/Theme';
 

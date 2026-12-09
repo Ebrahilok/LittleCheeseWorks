@@ -1,7 +1,7 @@
 # App móvil (React Native con Expo)
 
 App para mandar al robot a un punto del cuarto, ver cómo avanza en el mapa y guardar los lugares que más se usan.
-Reemplaza al prototipo de Flutter (`../app-flutter/`) y sigue la arquitectura del documento de la semana 1.
+Sigue la arquitectura del documento de la semana 1.
 
 **Descargar el APK:** https://github.com/Ebrahilok/LittleCheeseWorks/releases/latest
 
@@ -31,7 +31,7 @@ src/
 │  ├─ cuarto/            CuartoContext y cuartoApi (API real o almacenamiento local del modo demo)
 │  └─ robot/             modelo y protocolo, RobotSimulado, RobotWebSocket, robotReducer, RobotContext
 ├─ shared/
-│  ├─ api/               axiosInstance (servidor configurable, token y manejo de 401)
+│  ├─ api/               axiosInstance (token y manejo de 401), servidor (dirección de la API), errores (ApiResponse y mensajes)
 │  └─ components/        Ui (BotonAccion, CampoTexto, Tarjeta, Aviso), MapaCuarto, BarraRobot
 └─ constants/            colores
 pruebas/                 pruebas del protocolo, el simulador y el reducer (node --test)

@@ -1,7 +1,8 @@
 import { Platform } from 'react-native';
 import * as SecureStoreNativo from 'expo-secure-store';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { api, cargarServidor, ponerToken } from '@/shared/api/axiosInstance';
+import { api, ponerToken } from '@/shared/api/axiosInstance';
+import { cargarServidor } from '@/shared/api/servidor';
 
 // En Android/iOS el token va cifrado; en la versión web (solo para pruebas) no existe
 // secure-store y se usa el almacenamiento del navegador.
@@ -12,7 +13,7 @@ const SecureStore = Platform.OS === 'web'
       deleteItemAsync: (k: string) => AsyncStorage.removeItem(k),
     }
   : SecureStoreNativo;
-import type { ApiResponse } from '@/shared/api/axiosInstance';
+import type { ApiResponse } from '@/shared/api/errores';
 import type { LoginDto, RegistroDto, Sesion, Usuario } from './types';
 
 // La sesión se guarda cifrada en el teléfono con expo-secure-store
