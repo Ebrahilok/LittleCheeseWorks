@@ -21,6 +21,8 @@ export default function Analisis() {
   const [m, setM] = useState<Metricas | null>(null);
   const [ia, setIa] = useState<AnalisisIA | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // El error de la IA se muestra junto a su botón: arriba quedaría fuera de la vista
+  const [errorIA, setErrorIA] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
   const [pensando, setPensando] = useState(false);
 
@@ -43,11 +45,11 @@ export default function Analisis() {
 
   const generar = async () => {
     setPensando(true);
-    setError(null);
+    setErrorIA(null);
     try {
       setIa(await analisisApi.generar(dias));
     } catch (e) {
-      setError((e as Error).message);
+      setErrorIA((e as Error).message);
     } finally {
       setPensando(false);
     }
@@ -111,7 +113,7 @@ export default function Analisis() {
                 </View>
               ))}
             </View>
-            <Text style={e.suave}>Naranja: entregas · Rojo: parte que falló</Text>
+            <Text style={e.suave}>Amarillo: entregas · Rojo: parte que falló</Text>
           </Tarjeta>
 
           {m.destinos.length > 0 && (
@@ -149,6 +151,7 @@ export default function Analisis() {
             )}
             <BotonAccion titulo={ia ? 'Volver a analizar' : 'Analizar con IA'} icono="sparkles"
               onPress={generar} cargando={pensando} deshabilitado={t.total < 3} estilo={{ marginTop: 12 }} />
+            {errorIA && <View style={{ marginTop: 10 }}><Aviso texto={errorIA} /></View>}
             {pensando && <Text style={[e.suave, { textAlign: 'center', marginTop: 6 }]}>Pensando… puede tardar hasta un minuto.</Text>}
             {t.total < 3 && <Text style={[e.suave, { marginTop: 6 }]}>Se necesitan por lo menos 3 entregas.</Text>}
           </Tarjeta>
@@ -217,7 +220,7 @@ const e = StyleSheet.create({
   texto: { fontSize: 14, color: Colores.texto, lineHeight: 20 },
   textoFuerte: { fontSize: 14, fontWeight: '700', color: Colores.texto },
   suave: { fontSize: 12, color: Colores.textoSuave, marginTop: 2 },
-  barras: { flexDirection: 'row', alignItems: 'flex-end', height: 112, gap: 2 },
+  barras: { flexDirection: 'row', alignItems: 'flex-end', height: 112, gap: 2, marginBottom: 22 },
   columna: { flex: 1, alignItems: 'center', justifyContent: 'flex-end' },
   barra: { width: '100%', backgroundColor: Colores.primario, borderTopLeftRadius: 3, borderTopRightRadius: 3, justifyContent: 'flex-end', overflow: 'hidden' },
   barraFalla: { width: '100%', backgroundColor: Colores.peligro },

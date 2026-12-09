@@ -44,6 +44,7 @@ Se quitó la batería (no hay resistencias para medirla), el destino se puede ca
 ## Robot conectado y análisis con IA (rama robot-conectado-ia)
 El 07/12 pasaron 46 pruebas de la API contra PostgreSQL, la prueba de tiempo real con SignalR, las 32 pruebas y la revisión de tipos de la app, y el firmware compiló con `USAR_API` en false y en true. No se probó en el robot ni en el celular, y la IA solo se probó contra un servidor falso (no hay clave de Anthropic en esta computadora).
 - [ ] Poner la clave de Anthropic (`dotnet user-secrets set "Anthropic:ApiKey" ...`) y generar un análisis real desde la app o desde /feria/.
+- El 09/12 se revisó de nuevo contra PostgreSQL local con curl (registro, login, perfil, cuartos, puntos, entregas, objetos, alertas, datos demo, métricas, telemetría y eventos del robot con su clave, y rechazos sin token o con clave mala) y en el emulador (crear cuenta, entrar, simulación con PARO y reanudar, historial, análisis, salir y volver a entrar). Todo respondió bien. La IA sigue sin probarse de verdad: sin clave responde 503 con instrucciones, y la app ahora muestra ese aviso junto al botón.
 - [ ] Poner `Admin:CorreoInicial` con el correo del equipo y generar la clave del robot 1 (`POST /api/robots/1/clave`).
 - [ ] Subir el firmware con `USAR_API = true` y revisar en el Monitor Serie `API: conectada`; mover el robot y ver que el tablero /feria/ lo siga.
 - [ ] Revisar que el robot no se frene ni se trabe con la API encendida (la tarea corre en el núcleo 0).

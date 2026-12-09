@@ -305,7 +305,7 @@ public class AnalisisService(IAnalisisRepository repo, IRobotRepository robots, 
 
     // ─────────────────────────── Datos de demostración ───────────────────────────
     // Para la feria: genera viajes con patrones parecidos a los reales (más uso a media mañana
-    // y en la tarde, una zona con obstáculos, pilas que se gastan al final del día) para que el
+    // y en la tarde, una zona con obstáculos) para que el
     // análisis tenga algo que encontrar. Todo queda marcado con EsDemo y se borra con un botón.
     public async Task<DatosDemoDto> CrearDemoAsync(int usuarioId, int dias, int? semilla)
     {
@@ -340,7 +340,7 @@ public class AnalisisService(IAnalisisRepository repo, IRobotRepository robots, 
                 var inicio = TimeZoneInfo.ConvertTimeToUtc(DateTime.SpecifyKind(inicioLocal, DateTimeKind.Unspecified), Zona);
                 var destino = destinos[rnd.Next(destinos.Count)];
                 bool esDificil = destino == dificil;
-                bool tarde = hora >= 18;          // al final del día las pilas ya van bajas
+                bool tarde = hora >= 18;          // al final del día se cancelan más viajes
 
                 double pFalla = esDificil ? 0.22 : 0.05, pCancel = 0.06 + (tarde ? 0.04 : 0);
                 double r = rnd.NextDouble();
