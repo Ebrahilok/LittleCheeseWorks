@@ -57,12 +57,3 @@ export function HuecosQueso({ diseno, color = Colores.quesoProfundo, opacidad = 
     </View>
   );
 }
-
-/** Fondo de los encabezados: amarillo queso con huecos. */
-export function FondoEncabezado() {
-  return (
-    <View style={{ flex: 1, backgroundColor: Colores.primario, overflow: 'hidden' }}>
-      <HuecosQueso diseno="encabezado" />
-    </View>
-  );
-}

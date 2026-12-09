@@ -178,14 +178,14 @@ ESP32 en modo servidor WebSocket (puerto 81) sobre una red WiFi local o punto de
 
 // Robot → App (estado, periódico ≤ 1 s)
 {"state": "EN_RUTA", "x": 1.2, "y": 0.4, "heading": 0.35, "load": true,
- "calibrated": true, "target": {"x": 2.5, "y": 1.0}, "battery": 78, "obstacle": false}
+ "calibrated": true, "target": {"x": 2.5, "y": 1.0}, "obstacle": false}
 
 // Robot → App (eventos)
 {"event": "object", "id": 3, "x": 1.8, "y": 0.9, "w": 0.3, "h": 0.3}
 {"event": "object_gone", "id": 3}
 {"event": "error", "code": "LOCALIZATION_LOST"}
 ```
-Coordenadas en metros respecto a la base; +x a la derecha y +y hacia abajo en la vista superior; `heading` en radianes. Códigos de error: `LOCALIZATION_LOST`, `LOW_BATTERY`, `OBSTACLE_TIMEOUT`.
+Coordenadas en metros respecto a la base; +x a la derecha y +y hacia abajo en la vista superior; `heading` en radianes. Códigos de error: `LOCALIZATION_LOST`, `OBSTACLE_TIMEOUT`.
 
 ### 4.4 Aplicación móvil (Flutter)
 Pestañas: (1) **Preparar**: conexión (IP del ESP32 o modo simulación) y calibración en la base; (2) **Mapa**: plano 2D del cuarto, robot, objetos detectados, destino y puntos guardados; (3) **3D**: visor orbitable del cuarto, robot, carga y objetos; (4) **Estado**: estado, posición, batería, retiro de carga; (5) **Alertas**: historial. Botón de **PARO** siempre visible.
@@ -216,13 +216,13 @@ ESP32 ──HTTP POST cada 1 s──► API (ASP.NET) ──SignalR /hubs/robots
 **Contrato robot → API** (se cambia junto con `firmware/robot_mini/conexion_api.h` y `Dtos/RobotYAnalisisDtos.cs`):
 ```json
 // POST /api/dispositivo/telemetria   (encabezado X-Robot-Key)
-{"estado": "EN_RUTA", "x": 0.42, "y": 0.10, "rumbo": 0.35, "bateria": 78,
+{"estado": "EN_RUTA", "x": 0.42, "y": 0.10, "rumbo": 0.35,
  "distanciaCm": 40.5, "conCarga": true, "obstaculo": false, "version": "mini-1.1"}
 
 // POST /api/dispositivo/eventos      (mismos códigos que el evento "error" de la §4.3)
 {"codigo": "OBSTACLE_TIMEOUT"}
 ```
-`x`, `y` y `rumbo` son los mismos de la §4.3 (metros desde la base). `bateria` y `distanciaCm` se omiten si no se pueden medir.
+`x`, `y` y `rumbo` son los mismos de la §4.3 (metros desde la base). `distanciaCm` se omite si no se puede medir.
 
 Decisiones:
 - **Clave por robot, no JWT.** El robot no inicia sesión: un administrador genera su clave en `POST /api/robots/{id}/clave` y se muestra una sola vez. La API guarda solo su hash SHA-256 (BCrypt sería muy lento para una petición por segundo y la clave ya es larga y aleatoria). Generar otra invalida la anterior.

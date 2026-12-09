@@ -13,6 +13,7 @@ public class Telemetria
     public double Y { get; set; }
     /// <summary>Hacia dónde apunta el robot, en radianes.</summary>
     public double Rumbo { get; set; }
+    /// <summary>Obsoleta: el robot ya no mide batería. La columna queda por compatibilidad (se puede borrar con una migración).</summary>
     public int? Bateria { get; set; }
     public double? DistanciaCm { get; set; }
     public bool ConCarga { get; set; }

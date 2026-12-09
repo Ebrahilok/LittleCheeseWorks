@@ -15,7 +15,6 @@ type Icono = keyof typeof Ionicons.glyphMap;
 function apariencia(codigo: string): [Icono, string] {
   switch (codigo) {
     case EVENTOS.objetoDetectado: return ['scan', '#546E7A'];
-    case EVENTOS.bateriaBaja: return ['battery-dead', Colores.aviso];
     case EVENTOS.conexionPerdida: return ['cloud-offline', Colores.peligro];
     case EVENTOS.obstaculoProlongado: return ['hand-left', Colores.peligro];
     case EVENTOS.ubicacionPerdida: return ['navigate-circle', Colores.peligro];

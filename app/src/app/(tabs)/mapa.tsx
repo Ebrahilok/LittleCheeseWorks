@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useCuarto } from '@/features/cuarto/CuartoContext';
 import { useRobot } from '@/features/robot/RobotContext';
-import { distancia, esFalla, ETIQUETA_ESTADO } from '@/features/robot/modelo';
+import { distancia, esFalla } from '@/features/robot/modelo';
 import type { Punto } from '@/features/robot/modelo';
 import { MapaCuarto } from '@/shared/components/MapaCuarto';
 import { BandaReconexion } from '@/shared/components/BarraRobot';
@@ -18,8 +18,8 @@ export default function Mapa() {
   const [nombrando, setNombrando] = useState(false);
   const st = robot.status;
 
-  // Se puede mandar en cualquier momento si el robot está calibrado y sin falla
-  const robotListo = robot.conectado && st.calibrado && !esFalla(st.estado);
+  // Calibrado se puede mandar a otro punto en cualquier momento: en ruta, tras un PARO o una falla
+  const robotListo = robot.conectado && st.calibrado;
   const puedeEnviar = robotListo && seleccionado !== null;
   const yaGuardado = !!seleccionado && puntos.some((p) => mismoLugar(p, seleccionado));
 
@@ -29,9 +29,9 @@ export default function Mapa() {
     ? 'Conecta el robot o usa la simulación en la pestaña Robot.'
     : !st.calibrado
       ? 'Primero calibra el robot en la base (pestaña Robot).'
-      : esFalla(st.estado)
-        ? `El robot está en ${ETIQUETA_ESTADO[st.estado]}: pulsa Reiniciar en la pestaña Robot.`
-        : null;
+      : null;
+  // Con el robot parado o con falla, "Llevar aquí" también lo reanuda hacia el nuevo punto
+  const reanuda = robotListo && esFalla(st.estado);
 
   return (
     <View style={{ flex: 1 }}>
@@ -64,7 +64,7 @@ export default function Mapa() {
           </Text>
 
           <View style={e.fila}>
-            <BotonAccion titulo="Llevar aquí" icono="send" onPress={() => robot.irA(seleccionado!)}
+            <BotonAccion titulo={reanuda ? 'Reanudar' : 'Llevar aquí'} icono="send" onPress={() => robot.irA(seleccionado!)}
               deshabilitado={!puedeEnviar} estilo={{ flex: 1 }} />
             {seleccionado && !yaGuardado && !nombrando && (
               <BotonAccion titulo="Guardar lugar" icono="bookmark-outline" variante="contorno" onPress={() => setNombrando(true)} />

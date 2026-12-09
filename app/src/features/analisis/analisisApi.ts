@@ -20,7 +20,7 @@ export interface Metricas {
   zonasProblema: { x: number; y: number; total: number; problemas: number; tasaProblema: number }[];
   telemetria: {
     muestras: number; distanciaRecorridaM: number; minutosEnMovimiento: number; vecesConObstaculo: number;
-    bateriaMin: number | null; bateriaMax: number | null; muestrasPorEstado: Record<string, number>;
+    muestrasPorEstado: Record<string, number>;
   } | null;
 }
 

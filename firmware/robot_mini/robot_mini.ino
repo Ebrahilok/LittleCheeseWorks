@@ -24,7 +24,6 @@ const int PIN_PWMA = 25, PIN_AIN1 = 26, PIN_AIN2 = 27;  // motor izquierdo
 const int PIN_PWMB = 13, PIN_BIN1 = 32, PIN_BIN2 = 33;  // motor derecho
 const int PIN_RUEDA_IZQ = 18, PIN_RUEDA_DER = 16;       // sensores F249
 const int PIN_TRIG = 23, PIN_ECHO = 36;                 // HC-SR04P
-const int PIN_PILAS = 35;                               // divisor 10k/10k (opcional)
 const int PIN_A0_IZQ = 34, PIN_A0_DER = 39;             // salida A0 de los F249 (prueba 'a')
 const int CANAL_A = 0, CANAL_B = 1;
 
@@ -35,6 +34,12 @@ const bool INVERTIR_DER = true;
 // Sin pulsos de los sensores F249 la posicion se estima por tiempo con esta
 // velocidad de rueda a PWM 255 (m/s). Medir: tiempo que tarda en avanzar 1 m.
 const float V_MAX_RUEDA = 0.55;
+// Un motor con poco PWM no se mueve: por debajo de este valor se cuenta como parado y por
+// encima la velocidad crece lineal hasta 255. Medir: PWM minimo con el que la rueda arranca.
+const int   PWM_ZONA_MUERTA = 0;
+// Un motor casi siempre rinde distinto al otro y el robot se va de lado. Si al avanzar 'f'
+// se desvia, subir el factor de la rueda que va mas lenta (1.00 = igual).
+const float FACTOR_IZQ = 1.00, FACTOR_DER = 1.00;
 // Al girar en su lugar las llantas patinan: el giro real por tiempo se corrige con
 // este factor (medir con la prueba 'g': grados reales / grados estimados).
 const float AJUSTE_GIRO = 1.0;
@@ -81,7 +86,10 @@ const int   VEL_GIRO_MIN = 110;        // PWM al girar cerca del angulo
 const unsigned long MAX_GIRO_MS = 6000; // si gira mas que esto sin orientarse, se detiene
 const float CORRECCION = 120;          // PWM extra por radian de error al avanzar
 const float LLEGADA = 0.05;            // m: se considera que llego
-const float TOLERANCIA_GIRO = 0.20;    // rad: deja de girar y avanza
+const float TOLERANCIA_GIRO = 0.08;    // rad: deja de girar y avanza (~5 grados)
+const float TOLERANCIA_REGIRO = 0.35;  // rad: si al ir derecho se desvia tanto, se detiene a reorientarse
+const float PASO_DE_LARGO = 0.10;      // m: si se aleja asi de lo mas cerca que estuvo, ya llego
+const int   LECTURAS_PARA_PARAR = 2;   // lecturas seguidas del sonar para dar por hecho un obstaculo
 const float DISTANCIA_PARO = 15;       // cm: obstaculo al frente
 const unsigned long ESPERA_OBSTACULO_MS = 30000;
 const unsigned long ESPERA_RETIRO_MS = 60000;
@@ -89,8 +97,6 @@ const unsigned long ESPERA_RETIRO_MS = 60000;
 // Limite de seguridad del destino (m desde la base). La app ya recorta los
 // puntos al cuarto que se configure en Perfil (hasta 20 x 20 m).
 const float MIN_X = -20, MIN_Y = -20, MAX_X = 20, MAX_Y = 20;
-
-const float PILAS_LLENAS = 6.4, PILAS_VACIAS = 4.8;
 
 // ---------------- Estado ----------------
 enum Estado { ESPERANDO_CARGA, LISTO, EN_RUTA, OBSTACULO, ENTREGANDO, REGRESANDO, ERROR_, PARO };
@@ -101,8 +107,10 @@ Estado estado = ESPERANDO_CARGA, estadoAntesObstaculo = EN_RUTA;
 float x = 0, y = 0, rumbo = 0;
 bool conCarga = false, calibrado = false, hayDestino = false, obstaculo = false;
 float destX = 0, destY = 0;
+bool girando = true;                 // histeresis del giro (ver manejar)
+float menorDistancia = 1e9;          // la mas corta al destino: detecta si se paso
+unsigned long inicioGiro = 0;
 unsigned long desdeEstado = 0;
-bool avisoBateria = false;
 
 WebSocketsServer ws(81);
 int clientes = 0;
@@ -182,18 +190,9 @@ float distanciaCm() {
   return us == 0 ? -1 : us / 58.0;
 }
 
-// Devuelve -1 si no hay divisor conectado en D35
-int bateriaPorciento() {
-  uint32_t mv = 0;
-  for (int i = 0; i < 8; i++) mv += analogRead(PIN_PILAS);
-  float v = (mv / 8.0) / 4095.0 * 3.3 * 2.0;  // aproximado (el ADC no es lineal)
-  if (v < 1.0) return -1;
-  return constrain((int)((v - PILAS_VACIAS) / (PILAS_LLENAS - PILAS_VACIAS) * 100), 0, 100);
-}
-
 // ---------------- Mensajes a la app ----------------
 void enviarStatus() {
-  StaticJsonDocument<384> j;
+  StaticJsonDocument<320> j;
   j["state"] = NOMBRE_ESTADO[estado];
   j["x"] = x;
   j["y"] = y;
@@ -207,13 +206,11 @@ void enviarStatus() {
   } else {
     j["target"] = nullptr;
   }
-  int b = bateriaPorciento();
-  j["battery"] = b < 0 ? 100 : b;  // sin divisor no se puede medir: se reporta 100
   j["obstacle"] = obstaculo;
   String s;
   serializeJson(j, s);
   ws.broadcastTXT(s);
-  if (USAR_API) tomarFoto({NOMBRE_ESTADO[estado], x, y, rumbo, ultimaDistancia, b, conCarga, obstaculo});
+  if (USAR_API) tomarFoto({NOMBRE_ESTADO[estado], x, y, rumbo, ultimaDistancia, conCarga, obstaculo});
 }
 
 void enviarError(const char* codigo) {
@@ -241,6 +238,9 @@ void regresar() {
   hayDestino = true;
   destX = 0;
   destY = 0;
+  girando = true;
+  inicioGiro = 0;
+  menorDistancia = 1e9;
   cambiar(REGRESANDO);
 }
 
@@ -260,11 +260,18 @@ void alComando(const char* texto) {
       cambiar(LISTO);
     }
   } else if (!strcmp(cmd, "goto")) {
-    if (calibrado && !falla && j["x"].is<float>() && j["y"].is<float>()) {
+    // Calibrado se acepta un destino nuevo en cualquier momento: en ruta, despues de un
+    // PARO o de una falla, al llegar o desde la base (ahi se da por puesta la carga).
+    // Sin calibrar (p. ej. ubicacion perdida) no: el robot ya no sabe donde esta.
+    if (calibrado && j["x"].is<float>() && j["y"].is<float>()) {
       destX = constrain(j["x"].as<float>(), MIN_X, MAX_X);
       destY = constrain(j["y"].as<float>(), MIN_Y, MAX_Y);
+      if (estado == ESPERANDO_CARGA) conCarga = true;
       hayDestino = true;
       obstaculo = false;
+      girando = true;          // primero se orienta hacia el nuevo destino
+      inicioGiro = 0;
+      menorDistancia = 1e9;
       cambiar(EN_RUTA);
     }
   } else if (!strcmp(cmd, "unload")) {
@@ -313,6 +320,13 @@ void alEventoWs(uint8_t num, WStype_t tipo, uint8_t* datos, size_t largo) {
 }
 
 // ---------------- Odometria ----------------
+// Velocidad estimada de una rueda (m/s) para un PWM ordenado, con zona muerta
+float velocidadRueda(int pwm) {
+  int a = abs(pwm);
+  if (a <= PWM_ZONA_MUERTA) return 0;
+  float v = (float)(a - PWM_ZONA_MUERTA) / (255 - PWM_ZONA_MUERTA) * V_MAX_RUEDA;
+  return pwm < 0 ? -v : v;
+}
 unsigned long ultimaOdometria = 0;
 float giroTotal = 0;  // giro acumulado sin envolver (para calibrar)
 
@@ -320,8 +334,9 @@ void actualizarPosicion() {
   noInterrupts();
   long pi = pulsosIzq, pd = pulsosDer;
   interrupts();
-  unsigned long ahora = millis();
-  float dt = ultimaOdometria ? (ahora - ultimaOdometria) / 1000.0 : 0;
+  unsigned long ahora = micros();
+  float dt = ultimaOdometria ? (ahora - ultimaOdometria) / 1e6 : 0;
+  if (dt > 0.5) dt = 0.5;   // si el programa se trabo, no se inventa avance
   ultimaOdometria = ahora;
 
   // Confia en los sensores cuando ambos ya contaron varios pulsos
@@ -335,8 +350,8 @@ void actualizarPosicion() {
     dDer = (pd - leidoDer) * M_POR_PULSO * sentidoDer;
   } else {
     // Sin sensores: por tiempo y velocidad ordenada (aproximado)
-    dIzq = velIzq / 255.0 * V_MAX_RUEDA * dt;
-    dDer = velDer / 255.0 * V_MAX_RUEDA * dt;
+    dIzq = velocidadRueda(velIzq) * FACTOR_IZQ * dt;
+    dDer = velocidadRueda(velDer) * FACTOR_DER * dt;
   }
   leidoIzq = pi;
   leidoDer = pd;
@@ -354,7 +369,7 @@ void actualizarPosicion() {
 
 // ---------------- Manejo ----------------
 float ultimaDistancia = -1;
-unsigned long inicioGiro = 0;
+int lecturasCerca = 0;          // lecturas seguidas con algo al frente (filtra falsos ecos)
 
 void llegar() {
   parar();
@@ -376,12 +391,22 @@ void llegar() {
 void manejar() {
   float dx = destX - x, dy = destY - y;
   float dist = sqrt(dx * dx + dy * dy);
-  if (dist <= LLEGADA) {
+  if (dist < menorDistancia) menorDistancia = dist;
+  // Llego, o se paso de largo (se alejo del destino despues de estar muy cerca)
+  if (dist <= LLEGADA || (menorDistancia < 0.25 && dist > menorDistancia + PASO_DE_LARGO)) {
     llegar();
     return;
   }
   float error = envolver(atan2(dy, dx) - rumbo);
-  if (fabs(error) > TOLERANCIA_GIRO) {
+  // Histeresis: empieza a girar con un error grande y no suelta el giro hasta quedar
+  // bien alineado; ya yendo derecho solo se detiene a reorientarse si se desvia mucho.
+  // Con un solo limite el robot tiembla entre girar y avanzar.
+  if (girando) {
+    if (fabs(error) < TOLERANCIA_GIRO) girando = false;
+  } else if (fabs(error) > TOLERANCIA_REGIRO) {
+    girando = true;
+  }
+  if (girando) {
     if (inicioGiro == 0) inicioGiro = millis();
     if (millis() - inicioGiro > MAX_GIRO_MS) {
       // Los sensores de rueda no estan contando bien: no sigue dando vueltas
@@ -400,7 +425,7 @@ void manejar() {
     return;
   }
   inicioGiro = 0;
-  if (ultimaDistancia > 0 && ultimaDistancia < DISTANCIA_PARO) {
+  if (lecturasCerca >= LECTURAS_PARA_PARAR) {
     parar();
     estadoAntesObstaculo = estado;
     obstaculo = true;
@@ -408,7 +433,9 @@ void manejar() {
     return;
   }
   int c = (int)(CORRECCION * error);
-  int vel = dist < 0.15 ? VEL_AVANCE * 0.7 : VEL_AVANCE;  // frena al llegar
+  // Frena al llegar: la velocidad baja con la distancia que falta, sin pasar de un minimo
+  int vel = VEL_AVANCE;
+  if (dist < 0.30) vel = max((int)(VEL_AVANCE * dist / 0.30), VEL_AVANCE * 6 / 10);
   ruedas(vel + c, vel - c);
 }
 
@@ -549,6 +576,8 @@ void setup() {
   }
   ws.begin();
   ws.onEvent(alEventoWs);
+  // Si el telefono se va sin cerrar (se le acaba la senal), se entera en ~8 s y frena
+  ws.enableHeartbeat(4000, 2000, 2);
   web.on("/", paginaControl);
   web.on("/m", comandoManual);
   web.begin();
@@ -572,6 +601,8 @@ void loop() {
   if (ahora - ultimoSonar >= 100) {
     ultimoSonar = ahora;
     ultimaDistancia = distanciaCm();
+    bool cerca = ultimaDistancia > 0 && ultimaDistancia < DISTANCIA_PARO;
+    lecturasCerca = cerca ? min(lecturasCerca + 1, 10) : 0;
   }
 
   if (ahora - ultimoControl >= 50) {
@@ -583,7 +614,7 @@ void loop() {
         manejar();
         break;
       case OBSTACULO:
-        if (!(ultimaDistancia > 0 && ultimaDistancia < DISTANCIA_PARO)) {
+        if (lecturasCerca == 0) {
           obstaculo = false;
           cambiar(estadoAntesObstaculo);
         } else if (ahora - desdeEstado >= ESPERA_OBSTACULO_MS) {
@@ -640,8 +671,15 @@ void loop() {
       parar();
       actualizarPosicion();
       float d = sqrt((x - x0) * (x - x0) + (y - y0) * (y - y0));
-      if (c == 'f') Serial.printf("  el robot cree que avanzo: %.1f cm\n", d * 100);
-      else Serial.printf("  el robot cree que giro: %.0f grados\n", (giroTotal - g0) * 180 / PI);
+      if (c == 'f') {
+        Serial.printf("  el robot cree que avanzo: %.1f cm\n", d * 100);
+        Serial.printf("  mide con una regla lo que avanzo de verdad (R cm): V_MAX_RUEDA nuevo = %.2f * R / %.1f\n", V_MAX_RUEDA, d * 100);
+      }
+      else {
+        float g = (giroTotal - g0) * 180 / PI;
+        Serial.printf("  el robot cree que giro: %.0f grados\n", g);
+        Serial.printf("  mide cuantos grados giro de verdad (G): AJUSTE_GIRO nuevo = %.2f * G / %.0f\n", AJUSTE_GIRO, g);
+      }
     } else if (c == 'a' && (estado == LISTO || estado == ESPERANDO_CARGA || estado == PARO)) {
       // Salida analogica A0 de los F249 (izq. en D34, der. en VN/GPIO39):
       // 5 s gira la rueda izquierda y 5 s la derecha; imprime minimo y maximo
@@ -703,10 +741,5 @@ void loop() {
   if (ahora - ultimoStatus >= 250) {
     ultimoStatus = ahora;
     enviarStatus();
-    int b = bateriaPorciento();
-    if (b >= 0 && b <= 20 && !avisoBateria) {
-      avisoBateria = true;
-      enviarError("LOW_BATTERY");
-    }
   }
 }

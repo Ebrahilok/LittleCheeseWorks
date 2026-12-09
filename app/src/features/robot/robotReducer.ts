@@ -3,7 +3,7 @@ import type { EventoRobot, MensajeRobot, ObjetoDetectado, Punto, StatusRobot } f
 
 export interface RobotState {
   conectado: boolean;
-  /** Se cayó la conexión con el robot real y la app está reintentando. */
+  /** Buscando al robot real (primer intento o conexión caída): reintenta sola. */
   reconectando: boolean;
   simulado: boolean;
   status: StatusRobot;
@@ -38,7 +38,8 @@ export function robotReducer(s: RobotState, a: AccionRobot): RobotState {
   switch (a.tipo) {
     case 'INICIAR':
       // Sesión limpia; las alertas anteriores se conservan
-      return { ...robotInicial, simulado: a.simulado, alertas: s.alertas, sinLeer: s.sinLeer };
+      // El robot real empieza buscando al robot; el simulado conecta al instante
+      return { ...robotInicial, simulado: a.simulado, reconectando: !a.simulado, alertas: s.alertas, sinLeer: s.sinLeer };
     case 'CONEXION':
       // Solo el robot real se reconecta solo; el simulado nunca se cae
       return { ...s, conectado: a.conectado, reconectando: !a.conectado && !s.simulado };

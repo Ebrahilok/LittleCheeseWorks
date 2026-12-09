@@ -1,3 +1,4 @@
+import { AppState } from 'react-native';
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef } from 'react';
 import type { ReactNode } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
@@ -42,6 +43,14 @@ export function RobotProvider({ children }: { children: ReactNode }) {
   }, [cuarto]);
 
   useEffect(() => () => servicio.current?.cerrar(), []);
+
+  // Al volver a la app (por ejemplo tras apagar la pantalla) se busca al robot de inmediato
+  useEffect(() => {
+    const sub = AppState.addEventListener('change', (e) => {
+      if (e === 'active') servicio.current?.reintentarYa?.();
+    });
+    return () => sub.remove();
+  }, []);
 
   const oyentes: OyentesRobot = useMemo(() => ({
     alMensaje: (mensaje) => dispatch({ tipo: 'MENSAJE', mensaje }),

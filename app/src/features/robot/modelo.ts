@@ -85,13 +85,12 @@ export interface StatusRobot {
   conCarga: boolean;
   calibrado: boolean;
   destino: Punto | null;
-  bateria: number;
   obstaculo: boolean;
 }
 
 export const STATUS_INICIAL: StatusRobot = {
   estado: 'ESPERANDO_CARGA', x: 0, y: 0, rumbo: 0, conCarga: false,
-  calibrado: false, destino: null, bateria: 100, obstaculo: false,
+  calibrado: false, destino: null, obstaculo: false,
 };
 
 export interface ObjetoDetectado {
@@ -105,7 +104,6 @@ export interface ObjetoDetectado {
 // ---------- Eventos ----------
 export const EVENTOS = {
   ubicacionPerdida: 'LOCALIZATION_LOST',
-  bateriaBaja: 'LOW_BATTERY',
   obstaculoProlongado: 'OBSTACLE_TIMEOUT',
   conexionPerdida: 'CONNECTION_LOST',
   objetoDetectado: 'OBJECT_DETECTED',
@@ -120,7 +118,6 @@ export interface EventoRobot {
 export function describirEvento(e: EventoRobot): string {
   switch (e.codigo) {
     case EVENTOS.ubicacionPerdida: return 'El robot perdió su ubicación';
-    case EVENTOS.bateriaBaja: return 'Batería baja';
     case EVENTOS.obstaculoProlongado: return 'Obstáculo prolongado (más de 30 s)';
     case EVENTOS.conexionPerdida: return 'Se perdió la conexión con el robot';
     case EVENTOS.objetoDetectado: return `Objeto detectado${e.detalle ? ` en ${e.detalle}` : ''}`;
@@ -167,7 +164,6 @@ export function leerMensaje(texto: string): MensajeRobot | null {
         conCarga: j.load === true,
         calibrado: j.calibrated === true,
         destino: t && typeof t === 'object' ? { x: num(t.x), y: num(t.y) } : null,
-        bateria: Math.round(num(j.battery)),
         obstaculo: j.obstacle === true,
       },
     };

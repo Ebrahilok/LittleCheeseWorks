@@ -10,4 +10,6 @@ export interface RobotService {
   conectar(): Promise<void>;
   enviar(comando: Comando): void;
   cerrar(): void;
+  /** Solo el robot real: reintenta la conexión ya, sin esperar. */
+  reintentarYa?(): void;
 }

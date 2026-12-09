@@ -27,8 +27,6 @@ export class RobotSimulado implements RobotService {
   private siguienteId = 1;
   private estadoAntesObstaculo: EstadoRobot = 'EN_RUTA';
   private tiempoEnEstado = 0;
-  private bateria = 100;
-  private avisoBateria = false;
   private timer: ReturnType<typeof setInterval> | null = null;
   private o: Required<OpcionesSimulador>;
   private oyentes: OyentesRobot;
@@ -66,10 +64,12 @@ export class RobotSimulado implements RobotService {
         }
         break;
       case 'goto':
-        // Calibrado y sin falla se puede mandar a otro punto en cualquier momento
-        if (this.st.calibrado && !esFalla(this.st.estado) && Number.isFinite(c.x) && Number.isFinite(c.y)) {
+        // Calibrado se puede mandar a otro punto en cualquier momento: en ruta, tras un PARO
+        // o una falla, o desde la base (donde se asume que ya se puso la carga).
+        if (this.st.calibrado && Number.isFinite(c.x) && Number.isFinite(c.y)) {
           const destino = ajustarAlCuarto(this.cuarto, { x: c.x, y: c.y });
-          this.cambiar({ ...this.st, estado: 'EN_RUTA', destino, obstaculo: false });
+          const enBase = this.st.estado === 'ESPERANDO_CARGA';
+          this.cambiar({ ...this.st, estado: 'EN_RUTA', destino, obstaculo: false, conCarga: enBase ? true : this.st.conCarga });
         }
         break;
       case 'unload':
@@ -127,10 +127,6 @@ export class RobotSimulado implements RobotService {
         break;
     }
     this.sensar();
-    if (this.bateria <= 20 && !this.avisoBateria) {
-      this.avisoBateria = true;
-      this.evento(EVENTOS.bateriaBaja);
-    }
     this.emitir(this.st);
   }
 
@@ -157,13 +153,11 @@ export class RobotSimulado implements RobotService {
       return;
     }
     const avance = Math.min(this.o.velocidad * dt, dist);
-    this.bateria = Math.max(0, this.bateria - avance * 0.5);
     this.st = {
       ...this.st,
       rumbo,
       x: this.st.x + Math.cos(rumbo) * avance,
       y: this.st.y + Math.sin(rumbo) * avance,
-      bateria: Math.round(this.bateria),
     };
   }
 

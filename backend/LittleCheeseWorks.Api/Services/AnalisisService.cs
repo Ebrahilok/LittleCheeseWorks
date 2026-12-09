@@ -118,7 +118,7 @@ public class AnalisisService(IAnalisisRepository repo, IRobotRepository robots, 
             porHora, porDia, porFecha, destinos, porCodigo, zonas, telemetria);
     }
 
-    // De la telemetría real del robot: distancia recorrida, tiempo en movimiento, obstáculos y batería
+    // De la telemetría real del robot: distancia recorrida, tiempo en movimiento, obstáculos
     private async Task<TelemetriaMetricaDto?> MetricasTelemetriaAsync(List<Entrega> entregas, bool global, DateTime desde)
     {
         // Los robots se comparten: si el usuario no ha hecho entregas reales, se usan los robots con clave
@@ -148,9 +148,8 @@ public class AnalisisService(IAnalisisRepository repo, IRobotRepository robots, 
                 antes = t;
             }
         }
-        var baterias = lecturas.Where(t => t.Bateria != null).Select(t => t.Bateria!.Value).ToList();
         return new TelemetriaMetricaDto(lecturas.Count, Math.Round(distancia, 2), Math.Round(segMovimiento / 60, 1),
-            obstaculos, baterias.Count == 0 ? null : baterias.Min(), baterias.Count == 0 ? null : baterias.Max(),
+            obstaculos,
             lecturas.GroupBy(t => t.Estado).ToDictionary(g => g.Key, g => g.Count()));
     }
 
@@ -167,9 +166,9 @@ public class AnalisisService(IAnalisisRepository repo, IRobotRepository robots, 
         (por ejemplo: "12 de 15 entregas al punto Cocina terminaron bien").
 
         Busca patrones que sirvan para mejorar el robot o su uso: horas o destinos con más fallas,
-        zonas del cuarto problemáticas, alertas que se repiten, tiempos de viaje que cambian mucho,
-        uso de batería. Las recomendaciones deben ser acciones concretas que el equipo pueda hacer
-        (mover un punto, calibrar el giro, cambiar las pilas, etc.).
+        zonas del cuarto problemáticas, alertas que se repiten, tiempos de viaje que cambian mucho.
+        Las recomendaciones deben ser acciones concretas que el equipo pueda hacer
+        (mover un punto, calibrar el giro, etc.).
 
         Si "Totales.Demo" es mayor que 0, parte de los datos son de demostración (generados para
         probar el sistema) y debes decirlo en "calidadDatos". Si hay pocos datos, dilo también y
@@ -375,7 +374,6 @@ public class AnalisisService(IAnalisisRepository repo, IRobotRepository robots, 
                 });
                 if (estado == EstadosEntrega.Fallida) Alerta(esDificil ? "OBSTACLE_TIMEOUT" : "LOCALIZATION_LOST", 0.9);
                 else if (e.Objetos.Count > 0) Alerta("OBJECT_DETECTED", 0.6);
-                if (tarde && rnd.NextDouble() < 0.25) Alerta("LOW_BATTERY", 0.5);
             }
         }
 

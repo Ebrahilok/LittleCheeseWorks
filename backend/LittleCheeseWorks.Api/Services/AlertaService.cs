@@ -19,7 +19,6 @@ public class AlertaService(IAlertaRepository alertas, IEntregaRepository entrega
     private static readonly Dictionary<string, string> Descripciones = new()
     {
         ["LOCALIZATION_LOST"] = "El robot perdió su ubicación.",
-        ["LOW_BATTERY"] = "Batería baja.",
         ["OBSTACLE_TIMEOUT"] = "Obstáculo en el camino por más de 30 segundos.",
         ["CONNECTION_LOST"] = "Se perdió la conexión con el robot.",
         ["OBJECT_DETECTED"] = "Objeto detectado en el camino.",

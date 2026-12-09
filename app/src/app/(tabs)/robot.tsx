@@ -46,7 +46,7 @@ export default function Robot() {
               <Ionicons name={r.conectado ? 'checkmark-circle' : 'link'} size={24} color={r.conectado ? Colores.exito : Colores.textoSuave} />
             )}
             <Text style={e.tituloTarjeta}>
-              {r.reconectando ? 'Conexión perdida: reconectando…'
+              {r.reconectando ? 'Buscando al robot… (reintenta sola)'
                 : r.conectado ? (r.simulado ? 'Conectado (robot simulado)' : 'Conectado al robot') : 'Sin conexión'}
             </Text>
           </View>
@@ -103,11 +103,6 @@ export default function Robot() {
 
             <Tarjeta estilo={{ marginTop: 12 }}>
               <View style={e.filaIcono}>
-                <Ionicons name={st.bateria <= 20 ? 'battery-dead' : 'battery-full'} size={22} color={st.bateria <= 20 ? Colores.peligro : Colores.exito} />
-                <Text style={e.texto}>Batería: {st.bateria}%</Text>
-              </View>
-              <View style={e.barra}><View style={[e.relleno, { width: `${st.bateria}%`, backgroundColor: st.bateria <= 20 ? Colores.peligro : Colores.exito }]} /></View>
-              <View style={[e.filaIcono, { marginTop: 12 }]}>
                 <Ionicons name="scan" size={22} color={Colores.textoSuave} />
                 <Text style={e.texto}>Objetos detectados: {r.objetos.length}</Text>
               </View>

@@ -23,16 +23,15 @@ function crearSimulador(opciones = {}) {
 
 describe('protocolo JSON', () => {
   test('lee un mensaje de estado del robot', () => {
-    const m = leerMensaje('{"state":"EN_RUTA","x":1.2,"y":0.4,"heading":0.35,"load":true,"calibrated":true,"target":{"x":2.5,"y":1},"battery":78,"obstacle":false}');
+    const m = leerMensaje('{"state":"EN_RUTA","x":1.2,"y":0.4,"heading":0.35,"load":true,"calibrated":true,"target":{"x":2.5,"y":1},"obstacle":false}');
     assert.equal(m.tipo, 'status');
     assert.equal(m.status.estado, 'EN_RUTA');
     assert.deepEqual(m.status.destino, { x: 2.5, y: 1 });
-    assert.equal(m.status.bateria, 78);
     assert.equal(m.status.conCarga, true);
   });
 
   test('lee eventos de error y de objetos', () => {
-    assert.equal(leerMensaje('{"event":"error","code":"LOW_BATTERY"}').evento.codigo, 'LOW_BATTERY');
+    assert.equal(leerMensaje('{"event":"error","code":"OBSTACLE_TIMEOUT"}').evento.codigo, 'OBSTACLE_TIMEOUT');
     assert.equal(leerMensaje('{"event":"object","id":3,"x":1.8,"y":0.9,"w":0.3,"h":0.3}').objeto.id, 3);
     assert.deepEqual(leerMensaje('{"event":"object_gone","id":3}'), { tipo: 'objetoQuitado', id: 3 });
   });
@@ -109,17 +108,64 @@ describe('robot simulado', () => {
     assert.ok(mensajes.some((m) => m.tipo === 'evento' && m.evento.codigo === 'OBSTACLE_TIMEOUT'));
   });
 
-  test('paro de emergencia y reiniciar', () => {
+  test('paro de emergencia: se puede reiniciar o elegir otro punto sin reiniciar', () => {
     const { sim, correr } = crearSimulador();
     sim.enviar({ cmd: 'calibrate' });
     sim.enviar({ cmd: 'goto', x: 3, y: 2 });
     correr(1);
     sim.enviar({ cmd: 'stop' });
     assert.equal(sim.status.estado, 'PARO');
-    sim.enviar({ cmd: 'goto', x: 1, y: 1 });
-    assert.equal(sim.status.estado, 'PARO', 'con falla no acepta destinos');
     sim.enviar({ cmd: 'reset' });
     assert.equal(sim.status.estado, 'LISTO');
+
+    // Otro PARO: ahora se manda directo a un nuevo punto y llega
+    sim.enviar({ cmd: 'goto', x: 3, y: 2 });
+    correr(1);
+    sim.enviar({ cmd: 'stop' });
+    sim.enviar({ cmd: 'goto', x: 1, y: 1 });
+    assert.equal(sim.status.estado, 'EN_RUTA');
+    assert.deepEqual(sim.status.destino, { x: 1, y: 1 });
+    correr(10);
+    assert.equal(sim.status.estado, 'ENTREGANDO');
+  });
+
+  test('sin calibrar (ubicación perdida) no acepta destinos aunque se reinicie', () => {
+    const { sim, correr } = crearSimulador();
+    sim.enviar({ cmd: 'calibrate' });
+    sim.enviar({ cmd: 'goto', x: 3, y: 2 });
+    correr(1);
+    sim.perderUbicacion();
+    sim.enviar({ cmd: 'goto', x: 1, y: 1 });
+    assert.equal(sim.status.estado, 'ERROR');
+  });
+
+  test('cambia de destino en pleno camino y después de llegar, sin reiniciar', () => {
+    const { sim, correr } = crearSimulador();
+    sim.enviar({ cmd: 'calibrate' });
+    sim.enviar({ cmd: 'goto', x: 3, y: 2 });
+    correr(2);
+    sim.enviar({ cmd: 'goto', x: 1, y: 0.5 });
+    assert.deepEqual(sim.status.destino, { x: 1, y: 0.5 });
+    correr(10);
+    assert.equal(sim.status.estado, 'ENTREGANDO');
+    // Ya en el destino con la carga: se manda a otro lugar sin retirarla
+    sim.enviar({ cmd: 'goto', x: 2, y: 1.5 });
+    assert.equal(sim.status.estado, 'EN_RUTA');
+    correr(10);
+    assert.ok(Math.hypot(sim.status.x - 2, sim.status.y - 1.5) <= 0.06);
+  });
+
+  test('desde la base, tras volver, sale directo con carga sin calibrar otra vez', () => {
+    const { sim, correr } = crearSimulador();
+    sim.enviar({ cmd: 'calibrate' });
+    sim.enviar({ cmd: 'goto', x: 1, y: 0 });
+    correr(5);
+    sim.enviar({ cmd: 'unload' });
+    correr(10);
+    assert.equal(sim.status.estado, 'ESPERANDO_CARGA');
+    sim.enviar({ cmd: 'goto', x: 0, y: 1 });
+    assert.equal(sim.status.estado, 'EN_RUTA');
+    assert.equal(sim.status.conCarga, true);
   });
 
   test('ignora destinos que no son número', () => {
@@ -160,5 +206,57 @@ describe('reducer del robot', () => {
     let s = robotReducer(robotInicial, { tipo: 'INICIAR', simulado: false });
     s = robotReducer(s, { tipo: 'CONEXION', conectado: false });
     assert.equal(s.reconectando, true);
+  });
+});
+
+describe('conexión al robot real', () => {
+  // WebSocket falso: los primeros `fallar` intentos nunca abren; los siguientes sí
+  function falso(fallar) {
+    const abiertos = [];
+    let intentos = 0;
+    class Falso {
+      static OPEN = 1;
+      constructor() {
+        this.readyState = 0;
+        const n = ++intentos;
+        setTimeout(() => {
+          if (n <= fallar) { this.onerror?.(); return; }
+          this.readyState = 1;
+          abiertos.push(this);
+          this.onopen?.();
+        }, 5);
+      }
+      send() {}
+      close() { this.readyState = 3; }
+    }
+    globalThis.WebSocket = Falso;
+    return { abiertos, intentos: () => intentos };
+  }
+
+  test('si el robot no está al principio sigue intentando y conecta solo', async () => {
+    const f = falso(1);
+    const { RobotWebSocket } = await import('@/features/robot/RobotWebSocket');
+    const cambios = [];
+    const r = new RobotWebSocket('ws://x:81', { alMensaje: () => {}, alCambiarConexion: (c) => cambios.push(c) });
+    await r.conectar();              // no lanza aunque el primer intento falle
+    assert.deepEqual(cambios, []);
+    await new Promise((res) => setTimeout(res, 2600));
+    assert.deepEqual(cambios, [true]);
+    assert.equal(f.intentos(), 2);
+    r.cerrar();
+  });
+
+  test('si se cae la conexión la recupera y reintentarYa no espera', async () => {
+    const f = falso(0);
+    const { RobotWebSocket } = await import('@/features/robot/RobotWebSocket');
+    const cambios = [];
+    const r = new RobotWebSocket('ws://x:81', { alMensaje: () => {}, alCambiarConexion: (c) => cambios.push(c) });
+    await r.conectar();
+    f.abiertos[0].onclose?.();       // se cae
+    assert.deepEqual(cambios, [true, false]);
+    r.reintentarYa();
+    await new Promise((res) => setTimeout(res, 50));
+    assert.deepEqual(cambios, [true, false, true]);
+    r.cerrar();
   });
 });

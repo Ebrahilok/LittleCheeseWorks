@@ -22,6 +22,15 @@ El 08/12 se rediseñó con la paleta "gris y color" (fondo gris azulado, índigo
 - [ ] Tomar las capturas del diseño nuevo para el documento de la semana 5 (la semana 4 ya muestra el anterior).
 - [ ] Opcional: modo oscuro y una tipografía propia (hoy se usa la del sistema).
 
+## Robot: cambios del 09/12 (probar en el robot real)
+Se quitó la batería (no hay resistencias para medirla), el destino se puede cambiar en cualquier momento (también tras PARO o falla), la app busca sola al robot y se afinó el cálculo de posición en el firmware. El firmware **no se pudo compilar ni probar** aquí: hay que subirlo y medir.
+- [ ] Compilar y subir `firmware/robot_mini/robot_mini.ino` (si `enableHeartbeat` no compila con WebSockets 2.3.6, quitar esa línea).
+- [ ] Prueba `f` en el piso: avanzar 3 s, medir con regla y corregir `V_MAX_RUEDA` con la fórmula que imprime.
+- [ ] Prueba `g`: corregir `AJUSTE_GIRO`. Si el robot se va de lado al avanzar, subir `FACTOR_IZQ` o `FACTOR_DER`.
+- [ ] Medir el PWM mínimo con el que arranca cada rueda y ponerlo en `PWM_ZONA_MUERTA`.
+- [ ] Probar: PARO en ruta y luego elegir otro punto; apagar el WiFi del teléfono 10 s y ver que reconecta solo; cambiar de destino en pleno camino.
+- [ ] Borrar la columna `Bateria` de `Telemetria` con una migración (hoy queda sin usar).
+
 ## Calidad del código (recomendaciones)
 - [ ] Backend: subir `System.Security.Cryptography.Pkcs` a una versión sin vulnerabilidades (`dotnet build` avisa NU1902 y NU1903). Es una dependencia indirecta; se corrige agregándola con una versión más nueva en el `.csproj`.
 - [ ] Backend: agregar pruebas de integración de los controllers con `WebApplicationFactory` y una base temporal. Hoy solo se prueban los services con repositorios falsos.

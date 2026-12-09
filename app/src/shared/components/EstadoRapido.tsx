@@ -22,10 +22,10 @@ export function EstadoRapido() {
   } else if (r.conectado && !st.calibrado) {
     color = Colores.aviso; icono = 'locate'; titulo = 'Falta calibrar'; detalle = 'Déjalo en la base con la carga y toca para calibrar';
   } else if (r.conectado && esFalla(st.estado)) {
-    color = Colores.peligro; icono = 'warning'; titulo = ETIQUETA_ESTADO[st.estado]; detalle = 'Toca para reiniciarlo';
+    color = Colores.peligro; icono = 'warning'; titulo = ETIQUETA_ESTADO[st.estado]; detalle = st.estado === 'PARO' ? 'Elige un destino para continuar' : 'Elige un destino o reinícialo';
   } else if (r.conectado) {
     color = COLOR_ESTADO[st.estado] ?? Colores.exito; icono = 'checkmark-circle'; titulo = ETIQUETA_ESTADO[st.estado];
-    detalle = `Batería ${st.bateria}%` + (st.destino ? ` · faltan ${distancia(st, st.destino).toFixed(2)} m` : '');
+    detalle = st.destino ? `Faltan ${distancia(st, st.destino).toFixed(2)} m al destino` : st.estado === 'PARO' ? 'Elige un destino para continuar' : 'Elige un destino en el mapa';
   }
 
   return (

@@ -3,11 +3,12 @@ import type { Comando } from './modelo';
 import type { OyentesRobot, RobotService } from './RobotService';
 
 // Cliente WebSocket hacia el ESP32 (ws://IP:81).
-// Si la conexión se cae después de abrirse, avisa una vez y reintenta sola
-// cada 1, 2, 4 y hasta 8 segundos hasta recuperar al robot o hasta cerrar.
+// Nunca se rinde: si el robot no está (o se cae la conexión) reintenta solo cada
+// 1, 2 y hasta 4 segundos hasta encontrarlo o hasta que se cierre a propósito.
+// Cuando el teléfono vuelve a primer plano se reintenta de inmediato.
 const SILENCIO_MS = 5000;
 const REINTENTO_MS = 1000;
-const REINTENTO_MAX_MS = 8000;
+const REINTENTO_MAX_MS = 4000;
 
 export class RobotWebSocket implements RobotService {
   private ws: WebSocket | null = null;
@@ -25,9 +26,23 @@ export class RobotWebSocket implements RobotService {
     this.oyentes = oyentes;
   }
 
-  /** Falla si el primer intento no conecta (IP mala o robot apagado). */
-  conectar(): Promise<void> {
-    return this.abrir();
+  /** Empieza a buscar al robot y regresa de inmediato: si no está, sigue intentando sola. */
+  async conectar(): Promise<void> {
+    try {
+      await this.abrir();
+    } catch {
+      this.fallos++;
+      this.programarReintento();
+    }
+  }
+
+  /** Para cuando el teléfono despierta: no espera a que termine la pausa del reintento. */
+  reintentarYa() {
+    if (this.cerrado || this.arriba || !this.reintento) return;
+    clearTimeout(this.reintento);
+    this.reintento = null;
+    this.fallos = 0;
+    void this.conectar();
   }
 
   private abrir(): Promise<void> {
@@ -92,14 +107,9 @@ export class RobotWebSocket implements RobotService {
   private programarReintento() {
     if (this.cerrado || this.reintento) return;
     const espera = Math.min(REINTENTO_MS * 2 ** Math.min(this.fallos, 6), REINTENTO_MAX_MS);
-    this.reintento = setTimeout(async () => {
+    this.reintento = setTimeout(() => {
       this.reintento = null;
-      try {
-        await this.abrir();
-      } catch {
-        this.fallos++;
-        this.programarReintento();
-      }
+      void this.conectar();
     }, espera);
   }
 

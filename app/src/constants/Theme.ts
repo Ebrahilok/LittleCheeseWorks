@@ -61,7 +61,7 @@ export const COLOR_ESTADO: Record<string, string> = {
 
 /** Encabezado común: sin línea ni sombra, título grande a la izquierda. */
 export const ENCABEZADO = {
-  headerStyle: { backgroundColor: Colores.primario },
+  headerStyle: { backgroundColor: Colores.fondo },
   headerShadowVisible: false,
   headerTitleAlign: 'left' as const,
   headerTitleStyle: { fontWeight: '900' as const, fontSize: 22, color: Colores.tinta },

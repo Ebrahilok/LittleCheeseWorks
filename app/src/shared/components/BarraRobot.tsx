@@ -22,7 +22,7 @@ export function BandaReconexion() {
   return (
     <View style={e.banda}>
       <Ionicons name="cloud-offline" size={18} color={Colores.peligro} />
-      <Text style={e.textoBanda}>Conexión perdida con el robot. Reconectando…</Text>
+      <Text style={e.textoBanda}>Buscando al robot… se reconecta sola, no hace falta salir.</Text>
     </View>
   );
 }

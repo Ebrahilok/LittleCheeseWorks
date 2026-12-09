@@ -14,11 +14,10 @@
 struct FotoRobot {
   const char* estado;
   float x, y, rumbo, distanciaCm;
-  int bateria;          // -1 = no se puede medir
   bool conCarga, obstaculo;
 };
 
-static FotoRobot foto = {"ESPERANDO_CARGA", 0, 0, 0, -1, -1, false, false};
+static FotoRobot foto = {"ESPERANDO_CARGA", 0, 0, 0, -1, false, false};
 static portMUX_TYPE candadoFoto = portMUX_INITIALIZER_UNLOCKED;
 static QueueHandle_t colaEventos = nullptr;
 static volatile int fallasSeguidas = 0;
@@ -70,7 +69,6 @@ static void tareaApi(void*) {
       j["x"] = f.x;
       j["y"] = f.y;
       j["rumbo"] = f.rumbo;
-      if (f.bateria >= 0) j["bateria"] = f.bateria;
       if (f.distanciaCm >= 0) j["distanciaCm"] = f.distanciaCm;
       j["conCarga"] = f.conCarga;
       j["obstaculo"] = f.obstaculo;

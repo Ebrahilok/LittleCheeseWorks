@@ -30,7 +30,7 @@ public class TelemetriaEntradaDto
     [Range(-100.0, 100.0)] public double X { get; set; }
     [Range(-100.0, 100.0)] public double Y { get; set; }
     [Range(-10.0, 10.0)] public double Rumbo { get; set; }
-    /// <summary>0 a 100. Sin divisor de voltaje el robot no la manda.</summary>
+    /// <summary>Obsoleto: el robot ya no mide batería. Se acepta por compatibilidad con firmware viejo.</summary>
     [Range(0, 100)] public int? Bateria { get; set; }
     [Range(-1.0, 500.0)] public double? DistanciaCm { get; set; }
     public bool ConCarga { get; set; }
@@ -99,7 +99,7 @@ public record AlertaMetricaDto(string Codigo, int Total, int Pendientes);
 public record ZonaProblemaDto(decimal X, decimal Y, int Total, int Problemas, double TasaProblema);
 
 public record TelemetriaMetricaDto(int Muestras, double DistanciaRecorridaM, double MinutosEnMovimiento,
-    int VecesConObstaculo, int? BateriaMin, int? BateriaMax, Dictionary<string, int> MuestrasPorEstado);
+    int VecesConObstaculo, Dictionary<string, int> MuestrasPorEstado);
 
 // ---------- Análisis con IA ----------
 public record AnalisisIADto(int Id, DateTime Fecha, string Modelo, int Dias, bool Global,

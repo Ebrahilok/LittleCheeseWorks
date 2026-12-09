@@ -21,9 +21,9 @@ public class AlertaServiceTests
     [Fact]
     public async Task Crear_pone_la_descripcion_conocida_y_el_codigo_en_mayusculas()
     {
-        var alerta = await _servicio.CrearAsync(new AlertaCrearDto { EntregaId = 1, Codigo = " low_battery " }, 1);
-        Assert.Equal("LOW_BATTERY", alerta.Codigo);
-        Assert.Equal("Batería baja.", alerta.Descripcion);
+        var alerta = await _servicio.CrearAsync(new AlertaCrearDto { EntregaId = 1, Codigo = " obstacle_timeout " }, 1);
+        Assert.Equal("OBSTACLE_TIMEOUT", alerta.Codigo);
+        Assert.Equal("Obstáculo en el camino por más de 30 segundos.", alerta.Descripcion);
         Assert.False(alerta.Atendida);
     }
 
@@ -31,7 +31,7 @@ public class AlertaServiceTests
     public async Task Crear_respeta_la_descripcion_que_manda_el_robot()
     {
         var alerta = await _servicio.CrearAsync(
-            new AlertaCrearDto { EntregaId = 1, Codigo = "LOW_BATTERY", Descripcion = "Queda 10 %" }, 1);
+            new AlertaCrearDto { EntregaId = 1, Codigo = "OBSTACLE_TIMEOUT", Descripcion = "Queda 10 %" }, 1);
         Assert.Equal("Queda 10 %", alerta.Descripcion);
     }
 
@@ -46,14 +46,14 @@ public class AlertaServiceTests
     public async Task Crear_rechaza_una_entrega_de_otro_usuario()
     {
         var ex = await Assert.ThrowsAsync<ReglaNegocioException>(() =>
-            _servicio.CrearAsync(new AlertaCrearDto { EntregaId = 1, Codigo = "LOW_BATTERY" }, usuarioId: 2));
+            _servicio.CrearAsync(new AlertaCrearDto { EntregaId = 1, Codigo = "OBSTACLE_TIMEOUT" }, usuarioId: 2));
         Assert.Equal(404, ex.Codigo);
     }
 
     [Fact]
     public async Task Atender_todas_regresa_cuantas_estaban_pendientes()
     {
-        await _servicio.CrearAsync(new AlertaCrearDto { EntregaId = 1, Codigo = "LOW_BATTERY" }, 1);
+        await _servicio.CrearAsync(new AlertaCrearDto { EntregaId = 1, Codigo = "OBSTACLE_TIMEOUT" }, 1);
         await _servicio.CrearAsync(new AlertaCrearDto { EntregaId = 1, Codigo = "CONNECTION_LOST" }, 1);
         await _servicio.AtenderAsync(1, 1);
 
