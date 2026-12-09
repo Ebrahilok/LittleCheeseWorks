@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
 import { useAuth } from '@/features/auth/AuthContext';
-import { servidorActual } from '@/shared/api/servidor';
+import { cargarServidor, guardarServidor } from '@/shared/api/servidor';
 import { mensajeDeError } from '@/shared/api/errores';
 import { HeroMarca } from '@/shared/components/HeroMarca';
+import { SelectorServidor } from '@/shared/components/SelectorServidor';
 import { Aviso, BotonAccion, CampoTexto } from '@/shared/components/Ui';
 import { Colores } from '@/constants/Theme';
 
@@ -16,9 +17,14 @@ export default function Registro() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmar, setConfirmar] = useState('');
+  const [servidor, setServidor] = useState('');
   const [errores, setErrores] = useState<Record<string, string>>({});
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
+
+  useEffect(() => {
+    cargarServidor().then(setServidor);
+  }, []);
 
   // Mismas reglas que los DTOs del backend
   const crear = async () => {
@@ -32,6 +38,7 @@ export default function Registro() {
     setCargando(true);
     setError(null);
     try {
+      await guardarServidor(servidor);
       await signUp({ nombre, email, password });
     } catch (err) {
       setError(mensajeDeError(err));
@@ -53,7 +60,7 @@ export default function Registro() {
             secureTextEntry ayuda="Mínimo 8 caracteres." />
           <CampoTexto etiqueta="Confirmar contraseña" value={confirmar} onChangeText={setConfirmar}
             error={errores.confirmar} secureTextEntry onSubmitEditing={crear} />
-          <Text style={e.servidor}>Servidor: {servidorActual()}</Text>
+          <SelectorServidor valor={servidor} onCambiar={setServidor} />
           <BotonAccion titulo="Crear cuenta" onPress={crear} cargando={cargando} />
           <View style={e.fila}>
             <Text style={{ color: Colores.textoSuave }}>¿Ya tienes cuenta? </Text>
@@ -67,9 +74,6 @@ export default function Registro() {
 }
 
 const e = StyleSheet.create({
-  titulo: { fontSize: 30, fontWeight: '800', color: Colores.texto, marginTop: 16, letterSpacing: -0.5 },
-  subtitulo: { color: Colores.textoSuave, fontSize: 15, marginTop: 6, marginBottom: 24 },
-  servidor: { color: Colores.textoSuave, fontSize: 13, marginBottom: 12 },
   fila: { flexDirection: 'row', justifyContent: 'center', marginTop: 18 },
   link: { color: Colores.primarioOscuro, fontWeight: '700' },
 });

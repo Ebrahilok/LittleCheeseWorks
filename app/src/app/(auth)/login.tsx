@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
-import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
-import { Ionicons } from '@expo/vector-icons';
 import { HeroMarca } from '@/shared/components/HeroMarca';
+import { SelectorServidor } from '@/shared/components/SelectorServidor';
 import { useAuth } from '@/features/auth/AuthContext';
 import { cargarServidor, guardarServidor } from '@/shared/api/servidor';
 import { mensajeDeError } from '@/shared/api/errores';
@@ -16,7 +16,6 @@ export default function Login() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [servidor, setServidor] = useState('');
-  const [verServidor, setVerServidor] = useState(false);
   const [errores, setErrores] = useState<{ email?: string; password?: string }>({});
   const [error, setError] = useState<string | null>(null);
   const [cargando, setCargando] = useState(false);
@@ -55,15 +54,7 @@ export default function Login() {
           <CampoTexto etiqueta="Contraseña" value={password} onChangeText={setPassword} error={errores.password}
             secureTextEntry autoComplete="password" onSubmitEditing={entrar} />
 
-          <Pressable onPress={() => setVerServidor((v) => !v)} style={e.servidorFila}>
-            <Ionicons name={verServidor ? 'chevron-down' : 'chevron-forward'} size={16} color={Colores.textoSuave} />
-            <Text style={e.servidorTexto}>Servidor: {servidor}</Text>
-          </Pressable>
-          {verServidor && (
-            <CampoTexto etiqueta="Dirección de la API" value={servidor} onChangeText={setServidor}
-              autoCapitalize="none" keyboardType="url"
-              ayuda="IP de la computadora donde corre la API, por ejemplo http://192.168.1.70:5150" />
-          )}
+          <SelectorServidor valor={servidor} onCambiar={setServidor} />
 
           <BotonAccion titulo="Entrar" onPress={entrar} cargando={cargando} estilo={{ marginTop: 8 }} />
 
@@ -86,8 +77,6 @@ const e = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: Colores.fondo },
   contenido: { paddingBottom: 40 },
   formulario: { padding: 24, paddingTop: 28 },
-  servidorFila: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 8, marginBottom: 4 },
-  servidorTexto: { color: Colores.textoSuave, fontSize: 13, flex: 1 },
   registro: { flexDirection: 'row', justifyContent: 'center', marginTop: 18 },
   link: { color: Colores.primarioOscuro, fontWeight: '700' },
   separador: { height: 1, backgroundColor: Colores.borde, marginVertical: 26 },
