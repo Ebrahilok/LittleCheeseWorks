@@ -52,8 +52,8 @@ export function BotonAccion({ titulo, onPress, variante = 'primario', icono, des
     >
       {cargando ? <ActivityIndicator color={color} /> : (
         <>
-          {icono && <Ionicons name={icono} size={19} color={apagado ? '#A89F86' : variante === 'contorno' ? Colores.primarioOscuro : color} />}
-          <Text style={[e.textoBoton, { color: apagado ? '#A89F86' : color }]}>{titulo}</Text>
+          {icono && <Ionicons name={icono} size={19} color={apagado ? '#9AA1B2' : variante === 'contorno' ? Colores.primarioOscuro : color} />}
+          <Text style={[e.textoBoton, { color: apagado ? '#9AA1B2' : color }]}>{titulo}</Text>
         </>
       )}
     </Pressable>
@@ -75,7 +75,7 @@ export function CampoTexto({ etiqueta, error, ayuda, style, onFocus, onBlur, ...
         placeholderTextColor="#A39D90"
         style={[
           e.input,
-          enfocado && { borderColor: Colores.primario, backgroundColor: '#FFFEFA' },
+          enfocado && { borderColor: Colores.primario, backgroundColor: '#FFFFFF' },
           error ? { borderColor: Colores.peligro } : null,
           style,
         ]}
@@ -119,7 +119,7 @@ const e = StyleSheet.create({
     alignItems: 'center', justifyContent: 'center', gap: 8,
   },
   textoBoton: { fontSize: 16, fontWeight: '700', letterSpacing: 0.2 },
-  apagado: { backgroundColor: '#EFE9D8', shadowOpacity: 0, elevation: 0 },
+  apagado: { backgroundColor: '#DDE0E8', shadowOpacity: 0, elevation: 0 },
   campo: { marginBottom: 14 },
   etiqueta: { fontSize: 13, fontWeight: '700', color: Colores.textoSuave, marginBottom: 6, marginLeft: 4, letterSpacing: 0.3 },
   input: {

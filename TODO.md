@@ -16,7 +16,7 @@ El 06/12 pasaron la revisión de tipos, las 27 pruebas de la app, la compilació
 - [ ] Tomar capturas (historial, detalle de entrega, alertas, Swagger) y agregarlas al documento de la semana 4.
 
 ## Diseño de la app
-El 08/12 se rediseñó con la paleta "queso y tinta" (amarillo queso, tinta oscura, fondo crema), botones en píldora, tarjetas con sombra suave y barra de pestañas redondeada. Se vio en el emulador, pero no con la lista de alertas con contenido.
+El 08/12 se rediseñó con la paleta "gris y color" (fondo gris azulado, índigo como acción principal y un color por sección; el queso queda de acento), botones en píldora, tarjetas con sombra suave y barra de pestañas redondeada. Se vio en el emulador, pero no con la lista de alertas con contenido.
 - [ ] Ver el diseño en el celular real y ajustar lo que no guste (tamaños, colores).
 - [ ] Revisar con datos reales las pantallas Alertas, detalle de entrega, Análisis con IA y formulario de puntos (solo se revisaron con la lista vacía o con una entrega).
 - [ ] Tomar las capturas del diseño nuevo para el documento de la semana 5 (la semana 4 ya muestra el anterior).

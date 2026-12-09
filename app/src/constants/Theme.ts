@@ -1,36 +1,48 @@
-// Paleta "queso y tinta": amarillo queso para lo importante, tinta oscura para
-// el texto y las superficies fuertes, y un fondo crema que se siente cálido.
+// Paleta "gris y color": fondo gris azulado para que las tarjetas blancas resalten,
+// índigo para la acción principal y un color propio para cada sección.
+// El amarillo queso queda como acento de marca (logo, rumbo del robot).
 export const Colores = {
-  primario: '#FFBE0B',          // amarillo queso
-  primarioOscuro: '#8A5F00',    // el mismo tono, legible como texto sobre claro
-  primarioSuave: '#FFF3CC',
-  sobrePrimario: '#2A2000',     // texto encima del amarillo
-  tinta: '#1F1D1A',             // superficies oscuras (hero del robot, botón oscuro)
-  fondo: '#FAF7F0',
+  primario: '#5B5FEF',          // índigo: acción principal
+  primarioOscuro: '#4044C9',    // el mismo tono, legible como texto sobre claro
+  primarioSuave: '#E6E7FD',
+  sobrePrimario: '#FFFFFF',     // texto encima del índigo
+  queso: '#FFC21A',             // acento de marca
+  quesoSuave: '#FFF1C2',
+  tinta: '#1C2033',             // superficies oscuras (estado del robot, botón oscuro)
+  fondo: '#EBEDF2',
   tarjeta: '#FFFFFF',
-  texto: '#1C1B19',
-  textoSuave: '#6B665D',
-  borde: '#E9E4D8',
-  peligro: '#E5484D',
-  peligroSuave: '#FDECEC',
-  exito: '#2F9E6B',
-  exitoSuave: '#E3F5EC',
-  aviso: '#F08C00',
-  avisoSuave: '#FFF1DB',
-  info: '#3B6FE0',
-  infoSuave: '#E6EDFC',
+  texto: '#161A23',
+  textoSuave: '#5C6475',
+  borde: '#D8DCE6',
+  peligro: '#EF4444',
+  peligroSuave: '#FEE8E8',
+  exito: '#16A34A',
+  exitoSuave: '#DDF5E6',
+  aviso: '#F59E0B',
+  avisoSuave: '#FEF0D2',
+  info: '#2F7BF5',
+  infoSuave: '#E1EDFE',
   // Mapa
-  piso: '#FFFDF7',
-  base: 'rgba(47,158,107,0.35)',
-  punto: '#7C4DDB',
-  puntoSuave: '#EFE8FC',
-  objeto: '#D9480F',
-  robot: '#3B6FE0',
-  rumbo: '#FFBE0B',
-  carga: '#F08C00',
-  destino: '#E5484D',
-  seleccion: '#F08C00',
-  recorrido: 'rgba(59,111,224,0.4)',
+  piso: '#FFFFFF',
+  base: 'rgba(22,163,74,0.28)',
+  punto: '#8B5CF6',
+  puntoSuave: '#EDE7FE',
+  objeto: '#F97316',
+  robot: '#2F7BF5',
+  rumbo: '#FFC21A',
+  carga: '#F59E0B',
+  destino: '#EF4444',
+  seleccion: '#EC4899',
+  recorrido: 'rgba(47,123,245,0.4)',
+};
+
+/** Cada sección tiene su color: así se sabe dónde se está sin leer. */
+export const COLOR_SECCION = {
+  mapa: '#2F7BF5',
+  robot: '#8B5CF6',
+  alertas: '#F97316',
+  historial: '#14B8A6',
+  perfil: '#EC4899',
 };
 
 export const Radios = { campo: 16, tarjeta: 24, boton: 999, chip: 999 };
@@ -38,20 +50,20 @@ export const Radios = { campo: 16, tarjeta: 24, boton: 999, chip: 999 };
 /** Sombra suave en lugar de bordes: da profundidad sin ensuciar. */
 export const Sombra = {
   suave: {
-    shadowColor: '#3A2E10', shadowOpacity: 0.07, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2,
+    shadowColor: '#1B2340', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2,
   },
   media: {
-    shadowColor: '#3A2E10', shadowOpacity: 0.14, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 6,
+    shadowColor: '#1B2340', shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 6,
   },
 };
 
 export const COLOR_ESTADO: Record<string, string> = {
-  ESPERANDO_CARGA: '#8A93A0',
+  ESPERANDO_CARGA: '#8A93A5',
   LISTO: Colores.exito,
   EN_RUTA: Colores.info,
   REGRESANDO: Colores.info,
   OBSTACULO: Colores.aviso,
-  ENTREGANDO: '#14A38B',
+  ENTREGANDO: '#0EA5A5',
   ERROR: Colores.peligro,
   PARO: Colores.peligro,
 };
