@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { HuecosQueso } from '@/shared/components/HuecosQueso';
 import { ActivityIndicator, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useRobot } from '@/features/robot/RobotContext';
@@ -86,6 +87,7 @@ export default function Robot() {
 
             {/* Estado */}
             <View style={e.estado}>
+            <HuecosQueso diseno="tarjeta" color={Colores.primario} opacidad={0.14} />
               <View style={[e.pastilla, { backgroundColor: `${color}33` }]}>
                 <View style={[e.puntoEstado, { backgroundColor: color }]} />
                 <Text style={[e.textoPastilla, { color }]}>ESTADO</Text>
@@ -146,7 +148,7 @@ const e = StyleSheet.create({
   filaIcono: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   tituloTarjeta: { fontSize: 17, fontWeight: '800', color: Colores.texto, flexShrink: 1 },
   texto: { fontSize: 15, color: Colores.texto, marginTop: 4, lineHeight: 22 },
-  estado: { marginTop: 12, padding: 22, borderRadius: Radios.tarjeta, backgroundColor: Colores.tinta },
+  estado: { overflow: 'hidden', marginTop: 12, padding: 22, borderRadius: Radios.tarjeta, backgroundColor: Colores.tinta },
   pastilla: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
   puntoEstado: { width: 7, height: 7, borderRadius: 4 },
   textoPastilla: { fontSize: 11, fontWeight: '800', letterSpacing: 1 },

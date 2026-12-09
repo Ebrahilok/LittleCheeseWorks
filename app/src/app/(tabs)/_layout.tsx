@@ -1,4 +1,5 @@
 import { StyleSheet, View } from 'react-native';
+import { FondoEncabezado } from '@/shared/components/HuecosQueso';
 import { Tabs } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useRobot } from '@/features/robot/RobotContext';
@@ -20,6 +21,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         ...ENCABEZADO,
+        headerBackground: () => <FondoEncabezado />,
         sceneStyle: { backgroundColor: Colores.fondo },
         headerRight: () => <BotonParo />,
         tabBarActiveTintColor: Colores.texto,

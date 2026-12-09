@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { HuecosQueso } from '@/shared/components/HuecosQueso';
 import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -49,6 +50,7 @@ export default function Historial() {
         <View>
           {(error || errorRegistro) && <Aviso texto={error ?? errorRegistro!} />}
           <Pressable style={e.analisis} onPress={() => router.push('/historial/analisis')}>
+            <HuecosQueso diseno="tarjeta" color={Colores.primario} opacidad={0.16} />
             <View style={e.iconoIA}><Ionicons name="sparkles" size={20} color={Colores.sobrePrimario} /></View>
             <View style={{ flex: 1 }}>
               <Text style={[e.destino, { color: '#fff' }]}>Análisis con IA</Text>
@@ -127,7 +129,7 @@ const e = StyleSheet.create({
   },
   destino: { fontSize: 16, fontWeight: '800', color: Colores.texto },
   suave: { fontSize: 13, color: Colores.textoSuave, marginTop: 2 },
-  analisis: {
+  analisis: { overflow: 'hidden',
     flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colores.tinta, padding: 16,
     borderRadius: Radios.tarjeta, marginBottom: 14,
   },
