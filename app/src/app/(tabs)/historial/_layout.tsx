@@ -11,6 +11,7 @@ export default function HistorialLayout() {
     }}>
       <Stack.Screen name="index" options={{ title: 'Historial de entregas' }} />
       <Stack.Screen name="[id]" options={{ title: 'Detalle de la entrega' }} />
+      <Stack.Screen name="analisis" options={{ title: 'Análisis de datos' }} />
     </Stack>
   );
 }

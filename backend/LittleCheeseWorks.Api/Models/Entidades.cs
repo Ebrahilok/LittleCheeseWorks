@@ -64,6 +64,12 @@ public class Robot
     public string? DireccionIp { get; set; }
     public string? Version { get; set; }
     public bool Activo { get; set; } = true;
+
+    // Semana 4+: el robot habla directo con la API.
+    // Solo se guarda el hash SHA-256 de su clave; la clave completa se muestra una vez.
+    public string? ClaveHash { get; set; }
+    public string? ClavePista { get; set; }
+    public DateTime? UltimaConexion { get; set; }
 }
 
 public class Entrega
@@ -77,6 +83,8 @@ public class Entrega
     public string Estado { get; set; } = EstadosEntrega.Pendiente;
     public DateTime FechaInicio { get; set; } = DateTime.UtcNow;
     public DateTime? FechaFin { get; set; }
+    /// <summary>true si la generó el botón de datos de demostración (no es un viaje real).</summary>
+    public bool EsDemo { get; set; }
 
     public Usuario? Usuario { get; set; }
     public Robot? Robot { get; set; }

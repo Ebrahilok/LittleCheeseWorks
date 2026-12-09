@@ -1,6 +1,9 @@
 using System.Text;
 using LittleCheeseWorks.Api.Data;
+using Anthropic;
 using LittleCheeseWorks.Api.Dtos;
+using LittleCheeseWorks.Api.Hubs;
+using LittleCheeseWorks.Api.Models;
 using LittleCheeseWorks.Api.Middleware;
 using LittleCheeseWorks.Api.Repositories;
 using LittleCheeseWorks.Api.Services;
@@ -33,6 +36,22 @@ builder.Services.AddScoped<IEntregaRepository, EntregaRepository>();
 builder.Services.AddScoped<IAlertaRepository, AlertaRepository>();
 builder.Services.AddScoped<IEntregaService, EntregaService>();
 builder.Services.AddScoped<IAlertaService, AlertaService>();
+builder.Services.AddScoped<IRobotRepository, RobotRepository>();
+builder.Services.AddScoped<IAdminRepository, AdminRepository>();
+builder.Services.AddScoped<IAnalisisRepository, AnalisisRepository>();
+builder.Services.AddScoped<IRobotService, RobotService>();
+builder.Services.AddScoped<IAdminService, AdminService>();
+builder.Services.AddScoped<IAnalisisService, AnalisisService>();
+
+// Análisis con IA (Claude). La clave va en user-secrets (Anthropic:ApiKey) o en la variable
+// ANTHROPIC_API_KEY. Sin clave la API funciona igual, solo /api/analisis/ia responde 503.
+var claveIA = builder.Configuration["Anthropic:ApiKey"] ?? Environment.GetEnvironmentVariable("ANTHROPIC_API_KEY");
+builder.Services.AddSingleton(new ClienteIA(
+    string.IsNullOrWhiteSpace(claveIA) ? null : new AnthropicClient { ApiKey = claveIA },
+    builder.Configuration["Anthropic:Modelo"] ?? "claude-opus-5-5"));
+
+// Tiempo real: la API reenvía la telemetría del robot a la app y al tablero
+builder.Services.AddSignalR();
 
 // ─────────────────────────────────────────────────────────────
 // 3. AUTENTICACIÓN JWT
@@ -61,6 +80,14 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         // 401 y 403 con el mismo formato JSON que el resto de la API
         o.Events = new JwtBearerEvents
         {
+            // SignalR (WebSocket) no puede mandar encabezados: el token llega en ?access_token=
+            OnMessageReceived = ctx =>
+            {
+                var token = ctx.Request.Query["access_token"];
+                if (!string.IsNullOrEmpty(token) && ctx.HttpContext.Request.Path.StartsWithSegments("/hubs"))
+                    ctx.Token = token;
+                return Task.CompletedTask;
+            },
             OnChallenge = async ctx =>
             {
                 ctx.HandleResponse();
@@ -98,8 +125,9 @@ builder.Services.AddSwaggerGen(o =>
     o.SwaggerDoc("v1", new OpenApiInfo
     {
         Title = "El Pequeño Queso Trabaja - API",
-        Version = "v1 (semana 4)",
-        Description = "Backend del robot de carga. Semana 2: registro, login con JWT y CRUD de cuartos y puntos.\n\n" +
+        Version = "v1.1 (robot conectado + IA)",
+        Description = "Backend del robot de carga: login con JWT, cuartos, puntos, entregas, alertas, " +
+                      "robot conectado (telemetría en tiempo real por /hubs/robots) y análisis de datos con IA.\n\n" +
                       "1. Crea una cuenta en POST /api/auth/registro o entra con POST /api/auth/login.\n" +
                       "2. Copia el tokenAcceso y pégalo en el botón Authorize.\n" +
                       "3. Prueba los endpoints de cuartos, puntos, entregas y alertas."
@@ -131,9 +159,34 @@ var app = builder.Build();
 
 // Aplica las migraciones pendientes al arrancar
 using (var scope = app.Services.CreateScope())
-    await scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.MigrateAsync();
+{
+    var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+    await db.Database.MigrateAsync();
+
+    // Primer administrador: el correo que diga Admin:CorreoInicial (user-secrets) sube a Administrador.
+    // Después ya se manejan los roles desde PATCH /api/admin/usuarios/{id}/rol.
+    var correoAdmin = builder.Configuration["Admin:CorreoInicial"];
+    if (!string.IsNullOrWhiteSpace(correoAdmin))
+    {
+        var u = await db.Usuarios.FirstOrDefaultAsync(x => x.Email == correoAdmin.Trim().ToLowerInvariant());
+        if (u is { Rol: not Roles.Administrador })
+        {
+            u.Rol = Roles.Administrador;
+            await db.SaveChangesAsync();
+            app.Logger.LogInformation("{Correo} ahora es administrador", u.Email);
+        }
+    }
+}
 
 app.UseMiddleware<ManejoErroresMiddleware>();
+// /feria sin diagonal final -> /feria/ (si no, el navegador no encuentra signalr.min.js)
+app.Use(async (ctx, next) =>
+{
+    if (ctx.Request.Path.Value == "/feria") { ctx.Response.Redirect("/feria/"); return; }
+    await next();
+});
+app.UseDefaultFiles();     // /feria/ -> /feria/index.html
+app.UseStaticFiles();       // wwwroot/feria: tablero para la feria
 app.UseSwagger();
 app.UseSwaggerUI(o =>
 {
@@ -145,5 +198,6 @@ app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
+app.MapHub<RobotHub>("/hubs/robots");
 
 app.Run();

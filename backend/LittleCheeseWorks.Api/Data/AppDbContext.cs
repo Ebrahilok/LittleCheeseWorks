@@ -12,6 +12,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
     public DbSet<Entrega> Entregas => Set<Entrega>();
     public DbSet<ObjetoDetectado> ObjetosDetectados => Set<ObjetoDetectado>();
     public DbSet<Alerta> Alertas => Set<Alerta>();
+    public DbSet<Telemetria> Telemetrias => Set<Telemetria>();
+    public DbSet<AnalisisIA> AnalisisIA => Set<AnalisisIA>();
 
     protected override void OnModelCreating(ModelBuilder mb)
     {
@@ -64,6 +66,8 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
             e.HasIndex(x => x.Nombre).IsUnique();
             e.Property(x => x.DireccionIp).HasMaxLength(45);
             e.Property(x => x.Version).HasMaxLength(20);
+            e.Property(x => x.ClaveHash).HasMaxLength(64);
+            e.Property(x => x.ClavePista).HasMaxLength(12);
             e.HasData(new Robot { Id = 1, Nombre = "Queso-01", Version = "simulador", Activo = true });
         });
 
@@ -103,6 +107,27 @@ public class AppDbContext(DbContextOptions<AppDbContext> options) : DbContext(op
                 .HasForeignKey(x => x.RobotId).OnDelete(DeleteBehavior.Restrict);
             e.HasOne(x => x.Entrega).WithMany()
                 .HasForeignKey(x => x.EntregaId).OnDelete(DeleteBehavior.SetNull);
+        });
+
+        mb.Entity<Telemetria>(e =>
+        {
+            e.ToTable("Telemetrias");
+            e.Property(x => x.Estado).HasMaxLength(20).IsRequired();
+            // Casi todas las consultas piden "las lecturas de este robot desde tal fecha"
+            e.HasIndex(x => new { x.RobotId, x.Fecha });
+            e.HasOne(x => x.Robot).WithMany()
+                .HasForeignKey(x => x.RobotId).OnDelete(DeleteBehavior.Cascade);
+        });
+
+        mb.Entity<AnalisisIA>(e =>
+        {
+            e.ToTable("AnalisisIA");
+            e.Property(x => x.Modelo).HasMaxLength(40).IsRequired();
+            e.Property(x => x.MetricasJson).HasColumnType("jsonb");
+            e.Property(x => x.ResultadoJson).HasColumnType("jsonb");
+            e.HasIndex(x => new { x.UsuarioId, x.Fecha });
+            e.HasOne(x => x.Usuario).WithMany()
+                .HasForeignKey(x => x.UsuarioId).OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

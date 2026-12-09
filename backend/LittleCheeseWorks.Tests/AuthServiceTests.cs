@@ -2,6 +2,7 @@ using LittleCheeseWorks.Api.Dtos;
 using LittleCheeseWorks.Api.Middleware;
 using LittleCheeseWorks.Api.Models;
 using LittleCheeseWorks.Api.Services;
+using Microsoft.Extensions.Configuration;
 
 namespace LittleCheeseWorks.Tests;
 
@@ -9,7 +10,12 @@ public class AuthServiceTests
 {
     private readonly FakeUsuarios _repo = new();
     private readonly AuthService _servicio;
-    public AuthServiceTests() => _servicio = new AuthService(_repo, new FakeTokens());
+    public AuthServiceTests() => _servicio = Crear(null);
+
+    // Admin:CorreoInicial es el único correo que se registra como administrador
+    private AuthService Crear(string? correoAdmin) => new(_repo, new FakeTokens(),
+        new ConfigurationBuilder().AddInMemoryCollection(
+            correoAdmin is null ? [] : new Dictionary<string, string?> { ["Admin:CorreoInicial"] = correoAdmin }).Build());
 
     private static RegistroDto Registro(string email = "Ana@Correo.com") =>
         new() { Nombre = " Ana ", Email = email, Password = "secreta123" };
@@ -22,6 +28,20 @@ public class AuthServiceTests
         Assert.Equal("ana@correo.com", usuario.Email);
         Assert.Equal("Ana", usuario.Nombre);
         Assert.NotEqual("secreta123", _repo.Datos.Single().PasswordHash);
+    }
+
+    [Fact]
+    public async Task Registrar_con_el_correo_inicial_crea_un_administrador()
+    {
+        var usuario = await Crear(" Ana@Correo.com ").RegistrarAsync(Registro());
+        Assert.Equal(Roles.Administrador, usuario.Rol);
+    }
+
+    [Fact]
+    public async Task Registrar_con_otro_correo_sigue_siendo_operador_aunque_haya_correo_inicial()
+    {
+        var usuario = await Crear("jefe@correo.com").RegistrarAsync(Registro());
+        Assert.Equal(Roles.Operador, usuario.Rol);
     }
 
     [Fact]
