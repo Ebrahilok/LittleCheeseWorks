@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { Pressable, View } from 'react-native';
 import type { GestureResponderEvent, LayoutChangeEvent } from 'react-native';
-import Svg, { Circle, G, Line, Polyline, Rect, Text as SvgText } from 'react-native-svg';
+import Svg, { Circle, G, Line, Path, Polyline, Rect, Text as SvgText } from 'react-native-svg';
 import { ajustarAlCuarto, distancia, limites } from '@/features/robot/modelo';
 import type { Cuarto, ObjetoDetectado, Punto, StatusRobot } from '@/features/robot/modelo';
+import { QuesoMarca, RatonArriba } from '@/shared/components/Raton';
 import { Colores } from '@/constants/Theme';
 
 interface Props {
@@ -66,17 +67,18 @@ export function MapaCuarto({ cuarto, status, objetos = [], puntos = [], recorrid
         >
           <Svg width={ancho} height={alto} pointerEvents="none">
             <Rect x={0} y={0} width={ancho} height={alto} fill={Colores.piso} />
-            {lineas.map((x) => <Line key={`x${x}`} x1={px(x)} y1={0} x2={px(x)} y2={alto} stroke="rgba(60,45,10,0.07)" strokeWidth={1} />)}
-            {lineasY.map((y) => <Line key={`y${y}`} x1={0} y1={py(y)} x2={ancho} y2={py(y)} stroke="rgba(60,45,10,0.07)" strokeWidth={1} />)}
+            {lineas.map((x) => <Line key={`x${x}`} x1={px(x)} y1={0} x2={px(x)} y2={alto} stroke="rgba(154,91,0,0.10)" strokeWidth={1} />)}
+            {lineasY.map((y) => <Line key={`y${y}`} x1={0} y1={py(y)} x2={ancho} y2={py(y)} stroke="rgba(154,91,0,0.10)" strokeWidth={1} />)}
 
-            {/* Base */}
-            <Rect x={px(-0.25)} y={py(-0.25)} width={0.5 * escala} height={0.5 * escala} fill={Colores.base} />
-            <SvgText x={px(0)} y={py(0.25) + 13} fontSize={11} fontWeight="700" fill={Colores.exito} textAnchor="middle">Base</SvgText>
+            {/* Base: la madriguera del ratón */}
+            <Path d={`M${px(-0.25)} ${py(0.22)} L${px(-0.25)} ${py(-0.02)} Q${px(0)} ${py(-0.36)} ${px(0.25)} ${py(-0.02)} L${px(0.25)} ${py(0.22)} Z`}
+              fill={Colores.base} />
+            <SvgText x={px(0)} y={py(0.22) + 13} fontSize={11} fontWeight="800" fill={Colores.primarioOscuro} textAnchor="middle">Base</SvgText>
 
             {puntos.map((p, i) => (
               <G key={`p${i}`}>
-                <Circle cx={px(p.x)} cy={py(p.y)} r={5} fill={Colores.punto} />
-                <SvgText x={px(p.x)} y={py(p.y) + 17} fontSize={11} fontWeight="600" fill={Colores.texto} textAnchor="middle">{p.nombre}</SvgText>
+                <QuesoMarca x={px(p.x)} y={py(p.y)} color={Colores.queso} />
+                <SvgText x={px(p.x)} y={py(p.y) + 17} fontSize={11} fontWeight="700" fill={Colores.texto} textAnchor="middle">{p.nombre}</SvgText>
               </G>
             ))}
 
@@ -91,21 +93,13 @@ export function MapaCuarto({ cuarto, status, objetos = [], puntos = [], recorrid
 
             {status && destino && (
               <>
-                <Line x1={px(status.x)} y1={py(status.y)} x2={px(destino.x)} y2={py(destino.y)} stroke={Colores.info} strokeWidth={2} strokeDasharray="6 5" />
+                <Line x1={px(status.x)} y1={py(status.y)} x2={px(destino.x)} y2={py(destino.y)} stroke={Colores.primarioOscuro} strokeWidth={2.5} strokeDasharray="2 7" strokeLinecap="round" />
                 <Marcador x={px(destino.x)} y={py(destino.y)} color={Colores.destino} />
               </>
             )}
             {mostrarSeleccion && <Marcador x={px(seleccionado!.x)} y={py(seleccionado!.y)} color={Colores.seleccion} r={11} />}
 
-            {status && (
-              <G>
-                <Circle cx={px(status.x)} cy={py(status.y)} r={10} fill={Colores.robot} />
-                <Line x1={px(status.x)} y1={py(status.y)}
-                  x2={px(status.x) + Math.cos(status.rumbo) * 18} y2={py(status.y) + Math.sin(status.rumbo) * 18}
-                  stroke={Colores.rumbo} strokeWidth={4} strokeLinecap="round" />
-                {status.conCarga && <Circle cx={px(status.x)} cy={py(status.y)} r={4} fill={Colores.carga} />}
-              </G>
-            )}
+            {status && <RatonArriba x={px(status.x)} y={py(status.y)} rumbo={status.rumbo} s={11} conCarga={status.conCarga} />}
           </Svg>
         </Pressable>
       )}
@@ -113,12 +107,13 @@ export function MapaCuarto({ cuarto, status, objetos = [], puntos = [], recorrid
   );
 }
 
+/** Destino: un queso grande dentro de un aro. */
 function Marcador({ x, y, color, r = 9 }: { x: number; y: number; color: string; r?: number }) {
   return (
     <G>
-      <Circle cx={x} cy={y} r={r} fill="none" stroke={color} strokeWidth={3} />
-      <Line x1={x - r - 4} y1={y} x2={x + r + 4} y2={y} stroke={color} strokeWidth={3} />
-      <Line x1={x} y1={y - r - 4} x2={x} y2={y + r + 4} stroke={color} strokeWidth={3} />
+      <Circle cx={x} cy={y} r={r + 9} fill={color} opacity={0.18} />
+      <Circle cx={x} cy={y} r={r + 9} fill="none" stroke={color} strokeWidth={2.5} strokeDasharray="5 4" />
+      <QuesoMarca x={x} y={y} tam={1.5} />
     </G>
   );
 }

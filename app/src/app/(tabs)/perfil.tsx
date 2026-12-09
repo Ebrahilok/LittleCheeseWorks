@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { RatonCara } from '@/shared/components/Raton';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '@/features/auth/AuthContext';
@@ -60,7 +61,7 @@ export default function Perfil() {
     <ScrollView contentContainerStyle={e.contenido} keyboardShouldPersistTaps="handled">
       <Tarjeta>
         <View style={e.fila}>
-          <View style={e.avatar}><Ionicons name="person" size={30} color={Colores.primarioOscuro} /></View>
+          <View style={e.avatar}><RatonCara tamano={50} conQueso={false} /></View>
           <View style={{ flex: 1 }}>
             <Text style={e.nombre}>{sesion?.usuario.nombre}</Text>
             <Text style={e.suave}>{sesion?.usuario.email}</Text>

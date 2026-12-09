@@ -18,10 +18,10 @@ interface BotonProps {
 }
 
 const FONDO: Record<Variante, ViewStyle> = {
-  primario: { backgroundColor: Colores.primario, ...Sombra.suave },
-  oscuro: { backgroundColor: Colores.tinta },
+  primario: { backgroundColor: Colores.primario, borderBottomWidth: 4, borderBottomColor: Colores.quesoProfundo, ...Sombra.suave },
+  oscuro: { backgroundColor: Colores.tinta, borderBottomWidth: 4, borderBottomColor: '#1E1508' },
   peligro: { backgroundColor: Colores.peligro },
-  contorno: { backgroundColor: Colores.tarjeta, borderWidth: 1.5, borderColor: Colores.borde },
+  contorno: { backgroundColor: Colores.tarjeta, borderWidth: 2, borderColor: Colores.borde },
   texto: { backgroundColor: 'transparent', minHeight: 44 },
 };
 const TEXTO: Record<Variante, string> = {
@@ -52,8 +52,8 @@ export function BotonAccion({ titulo, onPress, variante = 'primario', icono, des
     >
       {cargando ? <ActivityIndicator color={color} /> : (
         <>
-          {icono && <Ionicons name={icono} size={19} color={apagado ? '#9AA1B2' : variante === 'contorno' ? Colores.primarioOscuro : color} />}
-          <Text style={[e.textoBoton, { color: apagado ? '#9AA1B2' : color }]}>{titulo}</Text>
+          {icono && <Ionicons name={icono} size={19} color={apagado ? '#A39878' : variante === 'contorno' ? Colores.primarioOscuro : color} />}
+          <Text style={[e.textoBoton, { color: apagado ? '#A39878' : color }]}>{titulo}</Text>
         </>
       )}
     </Pressable>
@@ -115,11 +115,11 @@ export function Aviso({ texto, tipo = 'error' }: { texto: string; tipo?: 'error'
 
 const e = StyleSheet.create({
   boton: {
-    minHeight: 54, borderRadius: Radios.boton, paddingHorizontal: 22, flexDirection: 'row',
+    minHeight: 56, borderRadius: Radios.boton, paddingHorizontal: 22, flexDirection: 'row',
     alignItems: 'center', justifyContent: 'center', gap: 8,
   },
-  textoBoton: { fontSize: 16, fontWeight: '700', letterSpacing: 0.2 },
-  apagado: { backgroundColor: '#DDE0E8', shadowOpacity: 0, elevation: 0 },
+  textoBoton: { fontSize: 16, fontWeight: '800', letterSpacing: 0.2 },
+  apagado: { backgroundColor: '#EFE6C8', borderBottomColor: '#E2D6AE', shadowOpacity: 0, elevation: 0 },
   campo: { marginBottom: 14 },
   etiqueta: { fontSize: 13, fontWeight: '700', color: Colores.textoSuave, marginBottom: 6, marginLeft: 4, letterSpacing: 0.3 },
   input: {

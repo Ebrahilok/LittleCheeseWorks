@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react';
+import { RatonCara } from '@/shared/components/Raton';
 import { FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -75,8 +76,8 @@ export default function Alertas() {
       }
       ListEmptyComponent={
         <View style={e.vacio}>
-          <Ionicons name="notifications-off-outline" size={48} color={Colores.borde} />
-          <Text style={e.textoVacio}>{alertas.length === 0 ? 'Sin alertas.' : 'No hay alertas pendientes.'}</Text>
+          <RatonCara tamano={96} conQueso={false} />
+          <Text style={e.textoVacio}>{alertas.length === 0 ? 'Todo tranquilo, sin alertas.' : 'No hay alertas pendientes.'}</Text>
         </View>
       }
       ItemSeparatorComponent={() => <View style={e.separador} />}

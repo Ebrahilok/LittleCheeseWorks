@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { useAuth } from '@/features/auth/AuthContext';
 import { servidorActual } from '@/shared/api/servidor';
 import { mensajeDeError } from '@/shared/api/errores';
+import { HeroMarca } from '@/shared/components/HeroMarca';
 import { Aviso, BotonAccion, CampoTexto } from '@/shared/components/Ui';
 import { Colores } from '@/constants/Theme';
 
@@ -40,11 +40,11 @@ export default function Registro() {
   };
 
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: Colores.fondo }}>
+    <View style={{ flex: 1, backgroundColor: Colores.fondo }}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
-        <ScrollView contentContainerStyle={{ padding: 24 }} keyboardShouldPersistTaps="handled">
-          <Text style={e.titulo}>Crear cuenta</Text>
-          <Text style={e.subtitulo}>Las cuentas nuevas entran como Operador.</Text>
+        <ScrollView contentContainerStyle={{ paddingBottom: 40 }} keyboardShouldPersistTaps="handled">
+          <HeroMarca subtitulo="Crea tu cuenta · entras como Operador" />
+          <View style={{ padding: 24, paddingTop: 28 }}>
           {error && <Aviso texto={error} />}
           <CampoTexto etiqueta="Nombre" value={nombre} onChangeText={setNombre} error={errores.nombre} autoComplete="name" />
           <CampoTexto etiqueta="Correo" value={email} onChangeText={setEmail} error={errores.email}
@@ -59,9 +59,10 @@ export default function Registro() {
             <Text style={{ color: Colores.textoSuave }}>¿Ya tienes cuenta? </Text>
             <Link href="/login" style={e.link}>Inicia sesión</Link>
           </View>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 

@@ -4,6 +4,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useCuarto } from '@/features/cuarto/CuartoContext';
 import type { PuntoGuardado } from '@/features/cuarto/cuartoApi';
 import type { Punto } from '@/features/robot/modelo';
+import { LogoQueso } from '@/shared/components/LogoQueso';
+import { RatonCara } from '@/shared/components/Raton';
 import { Aviso, BotonAccion } from '@/shared/components/Ui';
 import { Colores, Sombra } from '@/constants/Theme';
 
@@ -84,8 +86,8 @@ export function ListaLugares({ puntos, seleccionado, onElegir }: ListaProps) {
   if (puntos.length === 0) {
     return (
       <View style={e.vacio}>
-        <View style={e.iconoVacio}><Ionicons name="bookmark-outline" size={26} color={Colores.punto} /></View>
-        <Text style={e.textoVacio}>Aún no tienes lugares guardados</Text>
+        <RatonCara tamano={84} conQueso={false} />
+        <Text style={e.textoVacio}>Aún no hay quesitos guardados</Text>
         <Text style={e.ayuda}>Toca un lugar en el mapa y pulsa «Guardar lugar» para tenerlo a un toque.</Text>
       </View>
     );
@@ -116,8 +118,8 @@ export function ListaLugares({ puntos, seleccionado, onElegir }: ListaProps) {
         return (
           <Pressable key={p.id} onPress={() => onElegir({ x: p.x, y: p.y })} accessibilityRole="button"
             style={({ pressed }) => [e.fila, activo && e.filaActiva, pressed && { opacity: 0.85 }]}>
-            <View style={[e.icono, activo && { backgroundColor: Colores.punto }]}>
-              <Ionicons name="location" size={20} color={activo ? '#fff' : Colores.punto} />
+            <View style={[e.icono, activo && { backgroundColor: Colores.primario }]}>
+              <LogoQueso tamano={28} />
             </View>
             <View style={{ flex: 1 }}>
               <Text style={e.nombre} numberOfLines={1}>{p.nombre}</Text>
@@ -149,10 +151,10 @@ const e = StyleSheet.create({
     flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colores.tarjeta, padding: 12,
     borderRadius: 20, borderWidth: 2, borderColor: 'transparent', ...Sombra.suave,
   },
-  filaActiva: { borderColor: Colores.punto, backgroundColor: Colores.puntoSuave },
+  filaActiva: { borderColor: Colores.primario, backgroundColor: Colores.primarioSuave },
   filaEditando: { flexDirection: 'column', alignItems: 'stretch', borderColor: Colores.primario },
   accionesEdicion: { flexDirection: 'row', gap: 8, alignItems: 'center' },
-  icono: { width: 42, height: 42, borderRadius: 21, backgroundColor: Colores.puntoSuave, alignItems: 'center', justifyContent: 'center' },
+  icono: { width: 42, height: 42, borderRadius: 21, backgroundColor: Colores.primarioSuave, alignItems: 'center', justifyContent: 'center' },
   nombre: { fontSize: 16, fontWeight: '800', color: Colores.texto },
   coords: { fontSize: 12, color: Colores.textoSuave, marginTop: 2 },
   accion: { width: 36, height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center' },

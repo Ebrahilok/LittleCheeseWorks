@@ -1,9 +1,8 @@
 import { useEffect, useState } from 'react';
 import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Link } from 'expo-router';
-import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
-import { LogoQueso } from '@/shared/components/LogoQueso';
+import { HeroMarca } from '@/shared/components/HeroMarca';
 import { useAuth } from '@/features/auth/AuthContext';
 import { cargarServidor, guardarServidor } from '@/shared/api/servidor';
 import { mensajeDeError } from '@/shared/api/errores';
@@ -44,15 +43,11 @@ export default function Login() {
   };
 
   return (
-    <SafeAreaView style={e.pantalla}>
+    <View style={e.pantalla}>
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={e.contenido} keyboardShouldPersistTaps="handled">
-          <View style={e.logo}>
-            <LogoQueso tamano={84} />
-          </View>
-          <Text style={e.titulo}>El Pequeño Queso{'\n'}Trabaja</Text>
-          <Text style={e.subtitulo}>Manda tus cargas con el robot, sin complicaciones.</Text>
-
+          <HeroMarca subtitulo="Manda tus cargas con el robot" />
+          <View style={e.formulario}>
           {error && <Aviso texto={error} />}
 
           <CampoTexto etiqueta="Correo" value={email} onChangeText={setEmail} error={errores.email}
@@ -80,21 +75,17 @@ export default function Login() {
           <View style={e.separador} />
           <BotonAccion titulo="Probar sin servidor (modo demo)" variante="contorno" icono="flask" onPress={entrarDemo} />
           <Text style={e.notaDemo}>En modo demo el robot es simulado y los puntos se guardan solo en este teléfono.</Text>
+          </View>
         </ScrollView>
       </KeyboardAvoidingView>
-    </SafeAreaView>
+    </View>
   );
 }
 
 const e = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: Colores.fondo },
-  contenido: { padding: 24, paddingTop: 32, paddingBottom: 40 },
-  logo: {
-    width: 124, height: 124, borderRadius: 62, backgroundColor: Colores.primarioSuave,
-    alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 20,
-  },
-  titulo: { fontSize: 30, lineHeight: 36, fontWeight: '800', textAlign: 'center', color: Colores.texto, letterSpacing: -0.5 },
-  subtitulo: { fontSize: 15, textAlign: 'center', color: Colores.textoSuave, marginTop: 8, marginBottom: 28 },
+  contenido: { paddingBottom: 40 },
+  formulario: { padding: 24, paddingTop: 28 },
   servidorFila: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 8, marginBottom: 4 },
   servidorTexto: { color: Colores.textoSuave, fontSize: 13, flex: 1 },
   registro: { flexDirection: 'row', justifyContent: 'center', marginTop: 18 },

@@ -1,19 +1,19 @@
-// Paleta "gris y color": fondo gris azulado para que las tarjetas blancas resalten,
-// índigo para la acción principal y un color propio para cada sección.
-// El amarillo queso queda como acento de marca (logo, rumbo del robot).
+// Paleta "queso y ratón": amarillo queso en encabezados y acciones, marrón de corteza
+// para texto y superficies oscuras, crema de fondo y gris-rosa del ratoncito.
 export const Colores = {
-  primario: '#5B5FEF',          // índigo: acción principal
-  primarioOscuro: '#4044C9',    // el mismo tono, legible como texto sobre claro
-  primarioSuave: '#E6E7FD',
-  sobrePrimario: '#FFFFFF',     // texto encima del índigo
-  queso: '#FFC21A',             // acento de marca
+  primario: '#FFC21A',          // amarillo queso: acción principal
+  primarioOscuro: '#9A5B00',    // queso tostado: legible como texto sobre claro
+  primarioSuave: '#FFEFB8',
+  sobrePrimario: '#3A2A12',     // texto marrón encima del queso
+  queso: '#FFC21A',
+  quesoProfundo: '#F2A100',     // sombra del queso, huecos
   quesoSuave: '#FFF1C2',
-  tinta: '#1C2033',             // superficies oscuras (estado del robot, botón oscuro)
-  fondo: '#EBEDF2',
+  tinta: '#3A2A12',             // marrón oscuro (corteza):             // superficies oscuras (estado del robot, botón oscuro)
+  fondo: '#FFF7DE',
   tarjeta: '#FFFFFF',
-  texto: '#161A23',
-  textoSuave: '#5C6475',
-  borde: '#D8DCE6',
+  texto: '#2E2210',
+  textoSuave: '#7A6A4F',
+  borde: '#EADFBF',
   peligro: '#EF4444',
   peligroSuave: '#FEE8E8',
   exito: '#16A34A',
@@ -23,26 +23,17 @@ export const Colores = {
   info: '#2F7BF5',
   infoSuave: '#E1EDFE',
   // Mapa
-  piso: '#FFFFFF',
-  base: 'rgba(22,163,74,0.28)',
-  punto: '#8B5CF6',
-  puntoSuave: '#EDE7FE',
+  piso: '#FFFCF1',
+  base: '#3A2A12',
+  punto: '#E8590C',
+  puntoSuave: '#FFE3D1',
   objeto: '#F97316',
-  robot: '#2F7BF5',
+  robot: '#CFC8BD',
   rumbo: '#FFC21A',
   carga: '#F59E0B',
   destino: '#EF4444',
-  seleccion: '#EC4899',
-  recorrido: 'rgba(47,123,245,0.4)',
-};
-
-/** Cada sección tiene su color: así se sabe dónde se está sin leer. */
-export const COLOR_SECCION = {
-  mapa: '#2F7BF5',
-  robot: '#8B5CF6',
-  alertas: '#F97316',
-  historial: '#14B8A6',
-  perfil: '#EC4899',
+  seleccion: '#E8590C',
+  recorrido: 'rgba(242,161,0,0.55)',
 };
 
 export const Radios = { campo: 16, tarjeta: 24, boton: 999, chip: 999 };
@@ -50,15 +41,15 @@ export const Radios = { campo: 16, tarjeta: 24, boton: 999, chip: 999 };
 /** Sombra suave en lugar de bordes: da profundidad sin ensuciar. */
 export const Sombra = {
   suave: {
-    shadowColor: '#1B2340', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2,
+    shadowColor: '#6B4A00', shadowOpacity: 0.08, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2,
   },
   media: {
-    shadowColor: '#1B2340', shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 6,
+    shadowColor: '#6B4A00', shadowOpacity: 0.16, shadowRadius: 18, shadowOffset: { width: 0, height: 8 }, elevation: 6,
   },
 };
 
 export const COLOR_ESTADO: Record<string, string> = {
-  ESPERANDO_CARGA: '#8A93A5',
+  ESPERANDO_CARGA: '#9C8E72',
   LISTO: Colores.exito,
   EN_RUTA: Colores.info,
   REGRESANDO: Colores.info,
@@ -70,10 +61,10 @@ export const COLOR_ESTADO: Record<string, string> = {
 
 /** Encabezado común: sin línea ni sombra, título grande a la izquierda. */
 export const ENCABEZADO = {
-  headerStyle: { backgroundColor: Colores.fondo },
+  headerStyle: { backgroundColor: Colores.primario },
   headerShadowVisible: false,
   headerTitleAlign: 'left' as const,
-  headerTitleStyle: { fontWeight: '800' as const, fontSize: 22, color: Colores.texto },
-  headerTintColor: Colores.texto,
+  headerTitleStyle: { fontWeight: '900' as const, fontSize: 22, color: Colores.tinta },
+  headerTintColor: Colores.tinta,
   contentStyle: { backgroundColor: Colores.fondo },
 };
