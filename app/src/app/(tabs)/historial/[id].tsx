@@ -91,13 +91,13 @@ function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }) {
 const e = StyleSheet.create({
   cabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 },
   titulo: { fontSize: 22, fontWeight: '800', color: Colores.texto },
-  dato: { paddingVertical: 8, borderTopWidth: 1, borderColor: '#F0EBE3' },
+  dato: { paddingVertical: 8, borderTopWidth: 1, borderColor: Colores.borde },
   etiqueta: { fontSize: 13, color: Colores.textoSuave },
   valor: { fontSize: 16, color: Colores.texto, marginTop: 2 },
-  seccion: { fontSize: 16, fontWeight: '700', color: Colores.texto, marginTop: 18, marginBottom: 8 },
+  seccion: { fontSize: 13, fontWeight: '800', color: Colores.textoSuave, letterSpacing: 0.8, textTransform: 'uppercase', marginTop: 22, marginBottom: 10 },
   fila: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: '#fff', padding: 12,
-    borderRadius: 10, borderWidth: 1, borderColor: '#ECE7DF', marginBottom: 6,
+    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: Colores.tarjeta, padding: 14,
+    borderRadius: 18, marginBottom: 8,
   },
   texto: { flex: 1, fontSize: 14, color: Colores.texto },
   suave: { fontSize: 13, color: Colores.textoSuave },

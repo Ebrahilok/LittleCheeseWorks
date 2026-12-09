@@ -6,7 +6,7 @@ import { useEntregas } from '@/features/entregas/EntregasContext';
 import type { AlertaVista } from '@/features/entregas/EntregasContext';
 import { EVENTOS } from '@/features/robot/modelo';
 import { Aviso, BotonAccion } from '@/shared/components/Ui';
-import { Colores } from '@/constants/Theme';
+import { Colores, Radios, Sombra } from '@/constants/Theme';
 
 type Icono = keyof typeof Ionicons.glyphMap;
 
@@ -57,13 +57,13 @@ export default function Alertas() {
       data={visibles}
       keyExtractor={(a) => a.clave}
       refreshControl={<RefreshControl refreshing={cargando} onRefresh={recargar} />}
-      contentContainerStyle={visibles.length === 0 ? { flexGrow: 1 } : undefined}
+      contentContainerStyle={visibles.length === 0 ? { flexGrow: 1 } : { paddingBottom: 28 }}
       ListHeaderComponent={
         <View style={e.cabecera}>
           {(error || errorRegistro) && <Aviso texto={error ?? errorRegistro!} />}
           <View style={e.filaCabecera}>
             <Pressable onPress={() => setVerAtendidas((v) => !v)} style={e.interruptor}>
-              <Ionicons name={verAtendidas ? 'checkbox' : 'square-outline'} size={20} color={Colores.primario} />
+              <Ionicons name={verAtendidas ? 'checkbox' : 'square-outline'} size={22} color={Colores.primarioOscuro} />
               <Text style={e.textoInterruptor}>Ver también las atendidas</Text>
             </Pressable>
             {pendientes.length > 0 && (
@@ -89,7 +89,9 @@ function Fila({ alerta, onAtender }: { alerta: AlertaVista; onAtender: () => voi
   const [icono, color] = apariencia(alerta.codigo);
   return (
     <View style={[e.fila, alerta.atendida && { opacity: 0.55 }]}>
-      <Ionicons name={icono} size={24} color={color} />
+      <View style={[e.icono, { backgroundColor: `${color}22` }]}>
+        <Ionicons name={icono} size={22} color={color} />
+      </View>
       <View style={{ flex: 1 }}>
         <Text style={e.titulo}>{alerta.descripcion}</Text>
         <Text style={e.hora}>
@@ -114,17 +116,21 @@ function Fila({ alerta, onAtender }: { alerta: AlertaVista; onAtender: () => voi
 }
 
 const e = StyleSheet.create({
-  cabecera: { paddingHorizontal: 12, paddingTop: 10 },
+  cabecera: { paddingHorizontal: 16, paddingTop: 6 },
   filaCabecera: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 },
   interruptor: { flexDirection: 'row', alignItems: 'center', gap: 6, paddingVertical: 8 },
   textoInterruptor: { color: Colores.texto, fontSize: 14 },
   vacio: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
   textoVacio: { color: Colores.textoSuave, fontSize: 16 },
-  fila: { flexDirection: 'row', gap: 14, alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12, backgroundColor: '#fff' },
-  titulo: { fontSize: 15, color: Colores.texto },
+  fila: {
+    flexDirection: 'row', gap: 14, alignItems: 'center', padding: 14, marginHorizontal: 16,
+    backgroundColor: Colores.tarjeta, borderRadius: 22, ...Sombra.suave,
+  },
+  icono: { width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center' },
+  titulo: { fontSize: 15, fontWeight: '600', color: Colores.texto, lineHeight: 21 },
   hora: { fontSize: 13, color: Colores.textoSuave, marginTop: 2 },
   enlace: { fontSize: 13, color: Colores.info, fontWeight: '600', marginTop: 2 },
-  botonAtender: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 14, borderWidth: 1.5, borderColor: Colores.primario },
-  textoAtender: { color: Colores.primario, fontWeight: '700', fontSize: 13 },
-  separador: { height: 1, backgroundColor: '#EEE9E1' },
+  botonAtender: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: Radios.boton, backgroundColor: Colores.primario },
+  textoAtender: { color: Colores.sobrePrimario, fontWeight: '800', fontSize: 13 },
+  separador: { height: 10 },
 });

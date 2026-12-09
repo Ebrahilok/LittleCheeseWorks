@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, Pressable, ScrollView, StyleSheet, Text
 import { Link } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
+import { LogoQueso } from '@/shared/components/LogoQueso';
 import { useAuth } from '@/features/auth/AuthContext';
 import { cargarServidor, guardarServidor } from '@/shared/api/servidor';
 import { mensajeDeError } from '@/shared/api/errores';
@@ -47,10 +48,10 @@ export default function Login() {
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={e.contenido} keyboardShouldPersistTaps="handled">
           <View style={e.logo}>
-            <Ionicons name="cube" size={44} color={Colores.primario} />
+            <LogoQueso tamano={84} />
           </View>
-          <Text style={e.titulo}>El Pequeño Queso Trabaja</Text>
-          <Text style={e.subtitulo}>Inicia sesión para mandar cargas con el robot.</Text>
+          <Text style={e.titulo}>El Pequeño Queso{'\n'}Trabaja</Text>
+          <Text style={e.subtitulo}>Manda tus cargas con el robot, sin complicaciones.</Text>
 
           {error && <Aviso texto={error} />}
 
@@ -87,17 +88,17 @@ export default function Login() {
 
 const e = StyleSheet.create({
   pantalla: { flex: 1, backgroundColor: Colores.fondo },
-  contenido: { padding: 24, paddingTop: 40 },
+  contenido: { padding: 24, paddingTop: 32, paddingBottom: 40 },
   logo: {
-    width: 76, height: 76, borderRadius: 22, backgroundColor: Colores.primarioSuave,
-    alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 16,
+    width: 124, height: 124, borderRadius: 62, backgroundColor: Colores.primarioSuave,
+    alignItems: 'center', justifyContent: 'center', alignSelf: 'center', marginBottom: 20,
   },
-  titulo: { fontSize: 24, fontWeight: '800', textAlign: 'center', color: Colores.texto },
-  subtitulo: { fontSize: 15, textAlign: 'center', color: Colores.textoSuave, marginTop: 6, marginBottom: 24 },
+  titulo: { fontSize: 30, lineHeight: 36, fontWeight: '800', textAlign: 'center', color: Colores.texto, letterSpacing: -0.5 },
+  subtitulo: { fontSize: 15, textAlign: 'center', color: Colores.textoSuave, marginTop: 8, marginBottom: 28 },
   servidorFila: { flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 8, marginBottom: 4 },
   servidorTexto: { color: Colores.textoSuave, fontSize: 13, flex: 1 },
   registro: { flexDirection: 'row', justifyContent: 'center', marginTop: 18 },
   link: { color: Colores.primarioOscuro, fontWeight: '700' },
-  separador: { height: 1, backgroundColor: Colores.borde, marginVertical: 24 },
+  separador: { height: 1, backgroundColor: Colores.borde, marginVertical: 26 },
   notaDemo: { color: Colores.textoSuave, fontSize: 13, textAlign: 'center', marginTop: 8 },
 });

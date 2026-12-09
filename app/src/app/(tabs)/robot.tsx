@@ -5,7 +5,7 @@ import { useRobot } from '@/features/robot/RobotContext';
 import { distancia, esFalla, ETIQUETA_ESTADO } from '@/features/robot/modelo';
 import { BandaReconexion } from '@/shared/components/BarraRobot';
 import { Aviso, BotonAccion, CampoTexto, Tarjeta } from '@/shared/components/Ui';
-import { COLOR_ESTADO, Colores } from '@/constants/Theme';
+import { COLOR_ESTADO, Colores, Radios } from '@/constants/Theme';
 
 export default function Robot() {
   const r = useRobot();
@@ -51,8 +51,10 @@ export default function Robot() {
           </View>
           {!activo && (
             <>
-              <CampoTexto etiqueta="IP del robot (ESP32)" value={ip} onChangeText={setIp} keyboardType="url"
-                autoCapitalize="none" ayuda="WebSocket en el puerto 81" style={{ marginTop: 12 }} />
+              <View style={{ marginTop: 18 }}>
+                <CampoTexto etiqueta="IP del robot (ESP32)" value={ip} onChangeText={setIp} keyboardType="url"
+                  autoCapitalize="none" ayuda="WebSocket en el puerto 81" />
+              </View>
               <BotonAccion titulo="Conectar al robot" icono="wifi" cargando={ocupado}
                 onPress={() => (ip.trim() ? ejecutar(() => r.conectarReal(ip.trim())) : setError('Escribe la IP del robot.'))} />
               <BotonAccion titulo="Modo simulación" icono="flask" variante="contorno" deshabilitado={ocupado}
@@ -83,11 +85,15 @@ export default function Robot() {
             </Tarjeta>
 
             {/* Estado */}
-            <View style={[e.estado, { backgroundColor: `${color}1F`, borderColor: `${color}55` }]}>
-              <Text style={[e.textoEstado, { color }]}>{ETIQUETA_ESTADO[st.estado]}</Text>
-              <Text style={e.texto}>Posición: ({st.x.toFixed(2)}, {st.y.toFixed(2)}) m · {st.conCarga ? 'con carga' : 'sin carga'}</Text>
+            <View style={e.estado}>
+              <View style={[e.pastilla, { backgroundColor: `${color}33` }]}>
+                <View style={[e.puntoEstado, { backgroundColor: color }]} />
+                <Text style={[e.textoPastilla, { color }]}>ESTADO</Text>
+              </View>
+              <Text style={e.textoEstado}>{ETIQUETA_ESTADO[st.estado]}</Text>
+              <Text style={e.textoHero}>Posición: ({st.x.toFixed(2)}, {st.y.toFixed(2)}) m · {st.conCarga ? 'con carga' : 'sin carga'}</Text>
               {st.destino && (
-                <Text style={e.texto}>
+                <Text style={e.textoHero}>
                   Destino: ({st.destino.x.toFixed(2)}, {st.destino.y.toFixed(2)}) m · faltan {distancia(st, st.destino).toFixed(2)} m
                 </Text>
               )}
@@ -136,12 +142,16 @@ export default function Robot() {
 }
 
 const e = StyleSheet.create({
-  contenido: { padding: 16, paddingBottom: 32 },
+  contenido: { padding: 16, paddingBottom: 36 },
   filaIcono: { flexDirection: 'row', alignItems: 'center', gap: 10 },
-  tituloTarjeta: { fontSize: 16, fontWeight: '700', color: Colores.texto, flexShrink: 1 },
+  tituloTarjeta: { fontSize: 17, fontWeight: '800', color: Colores.texto, flexShrink: 1 },
   texto: { fontSize: 15, color: Colores.texto, marginTop: 4, lineHeight: 22 },
-  estado: { marginTop: 12, padding: 20, borderRadius: 14, borderWidth: 1, alignItems: 'center' },
-  textoEstado: { fontSize: 24, fontWeight: '800', textAlign: 'center', marginBottom: 6 },
-  barra: { height: 8, backgroundColor: '#E8E4DC', borderRadius: 4, marginTop: 8, overflow: 'hidden' },
-  relleno: { height: 8 },
+  estado: { marginTop: 12, padding: 22, borderRadius: Radios.tarjeta, backgroundColor: Colores.tinta },
+  pastilla: { flexDirection: 'row', alignItems: 'center', gap: 6, alignSelf: 'flex-start', paddingHorizontal: 10, paddingVertical: 4, borderRadius: 999 },
+  puntoEstado: { width: 7, height: 7, borderRadius: 4 },
+  textoPastilla: { fontSize: 11, fontWeight: '800', letterSpacing: 1 },
+  textoEstado: { fontSize: 28, fontWeight: '800', color: '#fff', marginTop: 12, marginBottom: 8, letterSpacing: -0.5 },
+  textoHero: { fontSize: 14, color: '#CFC9BB', marginTop: 3, lineHeight: 21 },
+  barra: { height: 10, backgroundColor: Colores.borde, borderRadius: 5, marginTop: 10, overflow: 'hidden' },
+  relleno: { height: 10, borderRadius: 5 },
 });

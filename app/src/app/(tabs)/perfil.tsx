@@ -60,7 +60,7 @@ export default function Perfil() {
     <ScrollView contentContainerStyle={e.contenido} keyboardShouldPersistTaps="handled">
       <Tarjeta>
         <View style={e.fila}>
-          <View style={e.avatar}><Ionicons name="person" size={28} color={Colores.primario} /></View>
+          <View style={e.avatar}><Ionicons name="person" size={30} color={Colores.primarioOscuro} /></View>
           <View style={{ flex: 1 }}>
             <Text style={e.nombre}>{sesion?.usuario.nombre}</Text>
             <Text style={e.suave}>{sesion?.usuario.email}</Text>
@@ -92,11 +92,11 @@ export default function Perfil() {
 const e = StyleSheet.create({
   contenido: { padding: 16, paddingBottom: 32 },
   fila: { flexDirection: 'row', gap: 10, alignItems: 'center' },
-  avatar: { width: 54, height: 54, borderRadius: 27, backgroundColor: Colores.primarioSuave, alignItems: 'center', justifyContent: 'center' },
-  nombre: { fontSize: 18, fontWeight: '700', color: Colores.texto },
+  avatar: { width: 62, height: 62, borderRadius: 31, backgroundColor: Colores.primarioSuave, alignItems: 'center', justifyContent: 'center' },
+  nombre: { fontSize: 20, fontWeight: '800', color: Colores.texto },
   suave: { color: Colores.textoSuave, fontSize: 14 },
   rol: { color: Colores.primarioOscuro, fontWeight: '600', marginTop: 2 },
-  titulo: { fontSize: 16, fontWeight: '700', color: Colores.texto, marginBottom: 4 },
-  chip: { paddingHorizontal: 12, paddingVertical: 8, borderRadius: 16, backgroundColor: Colores.primarioSuave },
-  textoChip: { color: Colores.primarioOscuro, fontWeight: '600' },
+  titulo: { fontSize: 17, fontWeight: '800', color: Colores.texto, marginBottom: 4 },
+  chip: { paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, backgroundColor: Colores.primarioSuave },
+  textoChip: { color: Colores.primarioOscuro, fontWeight: '700' },
 });

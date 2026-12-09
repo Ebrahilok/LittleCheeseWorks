@@ -8,7 +8,7 @@ import type { Punto } from '@/features/robot/modelo';
 import { MapaCuarto } from '@/shared/components/MapaCuarto';
 import { BandaReconexion } from '@/shared/components/BarraRobot';
 import { BotonAccion, Tarjeta } from '@/shared/components/Ui';
-import { Colores } from '@/constants/Theme';
+import { Colores, Radios, Sombra } from '@/constants/Theme';
 
 export default function Mapa() {
   const robot = useRobot();
@@ -32,32 +32,40 @@ export default function Mapa() {
     <View style={{ flex: 1 }}>
       <BandaReconexion />
       <ScrollView contentContainerStyle={e.contenido}>
-        <MapaCuarto
-          cuarto={cuarto}
-          status={robot.conectado ? st : null}
-          objetos={robot.objetos}
-          puntos={puntos}
-          recorrido={robot.recorrido}
-          seleccionado={seleccionado}
-          onTocar={setSeleccionado}
-          onMantener={robot.simulado ? robot.colocarObjeto : undefined}
-          altoMax={440}
-        />
+        <View style={e.mapaSombra}>
+          <View style={e.mapa}>
+            <MapaCuarto
+              cuarto={cuarto}
+              status={robot.conectado ? st : null}
+              objetos={robot.objetos}
+              puntos={puntos}
+              recorrido={robot.recorrido}
+              seleccionado={seleccionado}
+              onTocar={setSeleccionado}
+              onMantener={robot.simulado ? robot.colocarObjeto : undefined}
+              altoMax={440}
+            />
+          </View>
+        </View>
 
-        <Tarjeta estilo={{ marginTop: 12 }}>
+        <Tarjeta estilo={{ marginTop: 14 }}>
+          <Text style={e.etiquetaDestino}>{seleccionado ? 'DESTINO' : 'ELIGE UN DESTINO'}</Text>
           <Text style={e.destino}>
             {seleccionado
-              ? `Destino: (${seleccionado.x.toFixed(2)}, ${seleccionado.y.toFixed(2)}) m${robot.conectado ? ` · a ${distancia(seleccionado, st).toFixed(2)} m del robot` : ''}`
-              : 'Toca el mapa para elegir el destino'}
+              ? `(${seleccionado.x.toFixed(2)}, ${seleccionado.y.toFixed(2)}) m${robot.conectado ? ` · a ${distancia(seleccionado, st).toFixed(2)} m del robot` : ''}`
+              : 'Toca el mapa o un punto guardado'}
           </Text>
 
           {puntos.length > 0 && (
             <View style={e.chips}>
-              {puntos.map((p) => (
-                <Pressable key={p.id} onPress={() => setSeleccionado({ x: p.x, y: p.y })} style={e.chip}>
-                  <Text style={e.textoChip}>{p.nombre}</Text>
-                </Pressable>
-              ))}
+              {puntos.map((p) => {
+                const activo = !!seleccionado && Math.abs(seleccionado.x - p.x) < 0.005 && Math.abs(seleccionado.y - p.y) < 0.005;
+                return (
+                  <Pressable key={p.id} onPress={() => setSeleccionado({ x: p.x, y: p.y })} style={[e.chip, activo && e.chipActivo]}>
+                    <Text style={[e.textoChip, activo && { color: '#fff' }]}>{p.nombre}</Text>
+                  </Pressable>
+                );
+              })}
             </View>
           )}
 
@@ -79,14 +87,17 @@ export default function Mapa() {
 }
 
 const e = StyleSheet.create({
-  contenido: { padding: 12, paddingBottom: 24 },
-  destino: { fontSize: 15, color: Colores.texto, fontWeight: '600' },
+  contenido: { padding: 16, paddingBottom: 28 },
+  mapaSombra: { borderRadius: Radios.tarjeta, ...Sombra.suave },
+  mapa: { borderRadius: Radios.tarjeta, overflow: 'hidden', backgroundColor: Colores.piso },
+  etiquetaDestino: { fontSize: 11, fontWeight: '800', color: Colores.textoSuave, letterSpacing: 1 },
+  destino: { fontSize: 17, color: Colores.texto, fontWeight: '800', marginTop: 4 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 10 },
   chip: {
-    paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16,
-    backgroundColor: '#F3E5F5', borderWidth: 1, borderColor: '#E1BEE7',
+    paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radios.chip, backgroundColor: Colores.puntoSuave,
   },
+  chipActivo: { backgroundColor: Colores.tinta },
   textoChip: { color: Colores.punto, fontWeight: '600' },
-  fila: { flexDirection: 'row', gap: 8, marginTop: 12 },
+  fila: { flexDirection: 'row', gap: 10, marginTop: 16 },
   nota: { color: Colores.textoSuave, fontSize: 13, marginTop: 8 },
 });

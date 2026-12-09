@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useCuarto } from '@/features/cuarto/CuartoContext';
 import { Aviso } from '@/shared/components/Ui';
-import { Colores } from '@/constants/Theme';
+import { Colores, Sombra } from '@/constants/Theme';
 
 export default function ListaPuntos() {
   const { puntos, cargando, error, recargar, cuarto } = useCuarto();
@@ -42,26 +42,26 @@ export default function ListaPuntos() {
       />
       <Pressable accessibilityLabel="Agregar punto" style={({ pressed }) => [e.fab, pressed && { opacity: 0.85 }]}
         onPress={() => router.push('/puntos/formulario')}>
-        <Ionicons name="add" size={30} color="#fff" />
+        <Ionicons name="add" size={32} color={Colores.sobrePrimario} />
       </Pressable>
     </View>
   );
 }
 
 const e = StyleSheet.create({
-  cuarto: { color: Colores.textoSuave, marginBottom: 10 },
+  cuarto: { color: Colores.textoSuave, fontWeight: '600', marginBottom: 14, marginLeft: 4 },
   fila: {
-    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: '#fff', padding: 14,
-    borderRadius: 12, marginBottom: 8, borderWidth: 1, borderColor: '#ECE7DF',
+    flexDirection: 'row', alignItems: 'center', gap: 14, backgroundColor: Colores.tarjeta, padding: 16,
+    borderRadius: 22, marginBottom: 12, ...Sombra.suave,
   },
-  icono: { width: 38, height: 38, borderRadius: 19, backgroundColor: '#F3E5F5', alignItems: 'center', justifyContent: 'center' },
-  nombre: { fontSize: 16, fontWeight: '600', color: Colores.texto },
+  icono: { width: 44, height: 44, borderRadius: 22, backgroundColor: Colores.puntoSuave, alignItems: 'center', justifyContent: 'center' },
+  nombre: { fontSize: 16, fontWeight: '800', color: Colores.texto },
   coords: { fontSize: 13, color: Colores.textoSuave, marginTop: 2 },
   vacio: { alignItems: 'center', marginTop: 60, gap: 6 },
   textoVacio: { fontSize: 16, color: Colores.texto },
   ayuda: { color: Colores.textoSuave, textAlign: 'center' },
   fab: {
-    position: 'absolute', right: 20, bottom: 20, width: 60, height: 60, borderRadius: 30,
-    backgroundColor: Colores.primario, alignItems: 'center', justifyContent: 'center', elevation: 4,
+    position: 'absolute', right: 20, bottom: 20, width: 64, height: 64, borderRadius: 32,
+    backgroundColor: Colores.primario, alignItems: 'center', justifyContent: 'center', ...Sombra.media,
   },
 });

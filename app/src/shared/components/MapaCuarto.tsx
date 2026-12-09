@@ -66,18 +66,17 @@ export function MapaCuarto({ cuarto, status, objetos = [], puntos = [], recorrid
         >
           <Svg width={ancho} height={alto} pointerEvents="none">
             <Rect x={0} y={0} width={ancho} height={alto} fill={Colores.piso} />
-            {lineas.map((x) => <Line key={`x${x}`} x1={px(x)} y1={0} x2={px(x)} y2={alto} stroke="rgba(0,0,0,0.12)" strokeWidth={1} />)}
-            {lineasY.map((y) => <Line key={`y${y}`} x1={0} y1={py(y)} x2={ancho} y2={py(y)} stroke="rgba(0,0,0,0.12)" strokeWidth={1} />)}
-            <Rect x={1.5} y={1.5} width={ancho - 3} height={alto - 3} fill="none" stroke="#8A8F98" strokeWidth={3} />
+            {lineas.map((x) => <Line key={`x${x}`} x1={px(x)} y1={0} x2={px(x)} y2={alto} stroke="rgba(60,45,10,0.07)" strokeWidth={1} />)}
+            {lineasY.map((y) => <Line key={`y${y}`} x1={0} y1={py(y)} x2={ancho} y2={py(y)} stroke="rgba(60,45,10,0.07)" strokeWidth={1} />)}
 
             {/* Base */}
             <Rect x={px(-0.25)} y={py(-0.25)} width={0.5 * escala} height={0.5 * escala} fill={Colores.base} />
-            <SvgText x={px(0)} y={py(0.25) + 13} fontSize={11} fill="#2E7D32" textAnchor="middle">Base</SvgText>
+            <SvgText x={px(0)} y={py(0.25) + 13} fontSize={11} fontWeight="700" fill={Colores.exito} textAnchor="middle">Base</SvgText>
 
             {puntos.map((p, i) => (
               <G key={`p${i}`}>
                 <Circle cx={px(p.x)} cy={py(p.y)} r={5} fill={Colores.punto} />
-                <SvgText x={px(p.x)} y={py(p.y) + 17} fontSize={11} fill="#333" textAnchor="middle">{p.nombre}</SvgText>
+                <SvgText x={px(p.x)} y={py(p.y) + 17} fontSize={11} fontWeight="600" fill={Colores.texto} textAnchor="middle">{p.nombre}</SvgText>
               </G>
             ))}
 
@@ -92,7 +91,7 @@ export function MapaCuarto({ cuarto, status, objetos = [], puntos = [], recorrid
 
             {status && destino && (
               <>
-                <Line x1={px(status.x)} y1={py(status.y)} x2={px(destino.x)} y2={py(destino.y)} stroke="#1E88E5" strokeWidth={2} />
+                <Line x1={px(status.x)} y1={py(status.y)} x2={px(destino.x)} y2={py(destino.y)} stroke={Colores.info} strokeWidth={2} strokeDasharray="6 5" />
                 <Marcador x={px(destino.x)} y={py(destino.y)} color={Colores.destino} />
               </>
             )}

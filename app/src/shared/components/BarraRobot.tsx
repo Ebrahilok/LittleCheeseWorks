@@ -29,13 +29,13 @@ export function BandaReconexion() {
 
 const e = StyleSheet.create({
   paro: {
-    flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: Colores.peligro,
-    paddingHorizontal: 12, paddingVertical: 8, borderRadius: 20, marginRight: 12,
+    flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: Colores.peligro,
+    paddingHorizontal: 14, paddingVertical: 9, borderRadius: 999, marginRight: 14,
   },
   textoParo: { color: '#fff', fontWeight: '800', letterSpacing: 0.5 },
   banda: {
-    flexDirection: 'row', gap: 8, alignItems: 'center', padding: 10,
-    backgroundColor: Colores.peligroSuave, borderBottomWidth: 1, borderColor: '#F5C2BE',
+    flexDirection: 'row', gap: 8, alignItems: 'center', paddingHorizontal: 16, paddingVertical: 12,
+    backgroundColor: Colores.peligroSuave,
   },
   textoBanda: { color: Colores.peligro, fontWeight: '600', flex: 1 },
 });

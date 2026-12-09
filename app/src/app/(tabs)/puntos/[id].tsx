@@ -93,7 +93,7 @@ function Dato({ etiqueta, valor }: { etiqueta: string; valor: string }) {
 
 const e = StyleSheet.create({
   nombre: { fontSize: 22, fontWeight: '800', color: Colores.texto, marginBottom: 8 },
-  dato: { paddingVertical: 8, borderTopWidth: 1, borderColor: '#F0EBE3' },
+  dato: { paddingVertical: 8, borderTopWidth: 1, borderColor: Colores.borde },
   etiqueta: { fontSize: 13, color: Colores.textoSuave },
   valor: { fontSize: 16, color: Colores.texto, marginTop: 2 },
   nota: { color: Colores.textoSuave, fontSize: 13, marginTop: 6 },

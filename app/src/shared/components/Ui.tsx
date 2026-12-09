@@ -1,10 +1,11 @@
+import { useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from 'react-native';
 import type { ReactNode } from 'react';
 import type { StyleProp, TextInputProps, ViewStyle } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { Colores } from '@/constants/Theme';
+import { Colores, Radios, Sombra } from '@/constants/Theme';
 
-type Variante = 'primario' | 'contorno' | 'peligro' | 'texto';
+type Variante = 'primario' | 'oscuro' | 'contorno' | 'peligro' | 'texto';
 
 interface BotonProps {
   titulo: string;
@@ -16,9 +17,26 @@ interface BotonProps {
   estilo?: StyleProp<ViewStyle>;
 }
 
+const FONDO: Record<Variante, ViewStyle> = {
+  primario: { backgroundColor: Colores.primario, ...Sombra.suave },
+  oscuro: { backgroundColor: Colores.tinta },
+  peligro: { backgroundColor: Colores.peligro },
+  contorno: { backgroundColor: Colores.tarjeta, borderWidth: 1.5, borderColor: Colores.borde },
+  texto: { backgroundColor: 'transparent', minHeight: 44 },
+};
+const TEXTO: Record<Variante, string> = {
+  primario: Colores.sobrePrimario,
+  oscuro: '#FFFFFF',
+  peligro: '#FFFFFF',
+  contorno: Colores.texto,
+  texto: Colores.primarioOscuro,
+};
+
+/** Botón en forma de píldora. "primario" es el amarillo queso: uno por pantalla. */
 export function BotonAccion({ titulo, onPress, variante = 'primario', icono, deshabilitado, cargando, estilo }: BotonProps) {
   const inactivo = deshabilitado || cargando;
-  const color = variante === 'primario' || variante === 'peligro' ? '#fff' : variante === 'texto' ? Colores.primarioOscuro : Colores.primario;
+  const color = TEXTO[variante];
+  const apagado = inactivo && !cargando && (variante === 'primario' || variante === 'oscuro' || variante === 'peligro');
   return (
     <Pressable
       accessibilityRole="button"
@@ -26,19 +44,16 @@ export function BotonAccion({ titulo, onPress, variante = 'primario', icono, des
       disabled={inactivo}
       style={({ pressed }) => [
         e.boton,
-        variante === 'primario' && { backgroundColor: Colores.primario },
-        variante === 'peligro' && { backgroundColor: Colores.peligro },
-        variante === 'contorno' && { borderWidth: 1.5, borderColor: Colores.primario, backgroundColor: '#fff' },
-        variante === 'texto' && { backgroundColor: 'transparent' },
-        pressed && { opacity: 0.8 },
-        inactivo && { opacity: 0.45 },
+        FONDO[variante],
+        pressed && { transform: [{ scale: 0.97 }], opacity: 0.9 },
+        inactivo && (variante === 'primario' || variante === 'oscuro' || variante === 'peligro' ? e.apagado : { opacity: 0.45 }),
         estilo,
       ]}
     >
       {cargando ? <ActivityIndicator color={color} /> : (
         <>
-          {icono && <Ionicons name={icono} size={18} color={color} />}
-          <Text style={[e.textoBoton, { color }]}>{titulo}</Text>
+          {icono && <Ionicons name={icono} size={19} color={apagado ? '#A89F86' : variante === 'contorno' ? Colores.primarioOscuro : color} />}
+          <Text style={[e.textoBoton, { color: apagado ? '#A89F86' : color }]}>{titulo}</Text>
         </>
       )}
     </Pressable>
@@ -51,13 +66,21 @@ interface CampoProps extends TextInputProps {
   ayuda?: string;
 }
 
-export function CampoTexto({ etiqueta, error, ayuda, style, ...props }: CampoProps) {
+export function CampoTexto({ etiqueta, error, ayuda, style, onFocus, onBlur, ...props }: CampoProps) {
+  const [enfocado, setEnfocado] = useState(false);
   return (
     <View style={e.campo}>
       <Text style={e.etiqueta}>{etiqueta}</Text>
       <TextInput
-        placeholderTextColor="#9AA0A6"
-        style={[e.input, error ? { borderColor: Colores.peligro } : null, style]}
+        placeholderTextColor="#A39D90"
+        style={[
+          e.input,
+          enfocado && { borderColor: Colores.primario, backgroundColor: '#FFFEFA' },
+          error ? { borderColor: Colores.peligro } : null,
+          style,
+        ]}
+        onFocus={(ev) => { setEnfocado(true); onFocus?.(ev); }}
+        onBlur={(ev) => { setEnfocado(false); onBlur?.(ev); }}
         {...props}
       />
       {error ? <Text style={e.error}>{error}</Text> : ayuda ? <Text style={e.ayuda}>{ayuda}</Text> : null}
@@ -69,36 +92,48 @@ export function Tarjeta({ children, estilo }: { children: ReactNode; estilo?: St
   return <View style={[e.tarjeta, estilo]}>{children}</View>;
 }
 
-export function Aviso({ texto, tipo = 'error' }: { texto: string; tipo?: 'error' | 'info' }) {
+/** Encabezado pequeño de sección dentro de una pantalla. */
+export function Seccion({ titulo, derecha }: { titulo: string; derecha?: ReactNode }) {
   return (
-    <View style={[e.aviso, tipo === 'info' && { backgroundColor: Colores.primarioSuave, borderColor: '#F6C7A6' }]}>
-      <Ionicons name={tipo === 'error' ? 'alert-circle' : 'information-circle'} size={18}
-        color={tipo === 'error' ? Colores.peligro : Colores.primarioOscuro} />
-      <Text style={[e.textoAviso, tipo === 'info' && { color: Colores.texto }]}>{texto}</Text>
+    <View style={e.seccion}>
+      <Text style={e.textoSeccion}>{titulo}</Text>
+      {derecha}
+    </View>
+  );
+}
+
+export function Aviso({ texto, tipo = 'error' }: { texto: string; tipo?: 'error' | 'info' }) {
+  const error = tipo === 'error';
+  return (
+    <View style={[e.aviso, !error && { backgroundColor: Colores.primarioSuave }]}>
+      <Ionicons name={error ? 'alert-circle' : 'information-circle'} size={20}
+        color={error ? Colores.peligro : Colores.primarioOscuro} />
+      <Text style={[e.textoAviso, !error && { color: Colores.texto }]}>{texto}</Text>
     </View>
   );
 }
 
 const e = StyleSheet.create({
   boton: {
-    minHeight: 48, borderRadius: 12, paddingHorizontal: 16, flexDirection: 'row',
+    minHeight: 54, borderRadius: Radios.boton, paddingHorizontal: 22, flexDirection: 'row',
     alignItems: 'center', justifyContent: 'center', gap: 8,
   },
-  textoBoton: { fontSize: 16, fontWeight: '600' },
+  textoBoton: { fontSize: 16, fontWeight: '700', letterSpacing: 0.2 },
+  apagado: { backgroundColor: '#EFE9D8', shadowOpacity: 0, elevation: 0 },
   campo: { marginBottom: 14 },
-  etiqueta: { fontSize: 14, fontWeight: '600', color: Colores.texto, marginBottom: 6 },
+  etiqueta: { fontSize: 13, fontWeight: '700', color: Colores.textoSuave, marginBottom: 6, marginLeft: 4, letterSpacing: 0.3 },
   input: {
-    minHeight: 48, borderWidth: 1, borderColor: Colores.borde, borderRadius: 10,
-    paddingHorizontal: 12, fontSize: 16, backgroundColor: '#fff', color: Colores.texto,
+    minHeight: 54, borderWidth: 1.5, borderColor: Colores.borde, borderRadius: Radios.campo,
+    paddingHorizontal: 16, fontSize: 16, backgroundColor: Colores.tarjeta, color: Colores.texto,
   },
-  error: { color: Colores.peligro, fontSize: 13, marginTop: 4 },
-  ayuda: { color: Colores.textoSuave, fontSize: 13, marginTop: 4 },
-  tarjeta: {
-    backgroundColor: Colores.tarjeta, borderRadius: 14, padding: 16, borderWidth: 1, borderColor: '#ECE7DF',
-  },
+  error: { color: Colores.peligro, fontSize: 13, marginTop: 5, marginLeft: 4 },
+  ayuda: { color: Colores.textoSuave, fontSize: 13, marginTop: 5, marginLeft: 4 },
+  tarjeta: { backgroundColor: Colores.tarjeta, borderRadius: Radios.tarjeta, padding: 18, ...Sombra.suave },
+  seccion: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 22, marginBottom: 10, marginHorizontal: 4 },
+  textoSeccion: { fontSize: 13, fontWeight: '800', color: Colores.textoSuave, letterSpacing: 0.8, textTransform: 'uppercase' },
   aviso: {
-    flexDirection: 'row', gap: 8, alignItems: 'flex-start', padding: 12, borderRadius: 10,
-    backgroundColor: Colores.peligroSuave, borderWidth: 1, borderColor: '#F5C2BE', marginBottom: 12,
+    flexDirection: 'row', gap: 10, alignItems: 'flex-start', padding: 14, borderRadius: 18,
+    backgroundColor: Colores.peligroSuave, marginBottom: 12,
   },
-  textoAviso: { flex: 1, color: Colores.peligro, fontSize: 14 },
+  textoAviso: { flex: 1, color: Colores.peligro, fontSize: 14, lineHeight: 20 },
 });

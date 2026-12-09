@@ -66,8 +66,8 @@ export default function Registro() {
 }
 
 const e = StyleSheet.create({
-  titulo: { fontSize: 26, fontWeight: '800', color: Colores.texto, marginTop: 16 },
-  subtitulo: { color: Colores.textoSuave, marginTop: 4, marginBottom: 20 },
+  titulo: { fontSize: 30, fontWeight: '800', color: Colores.texto, marginTop: 16, letterSpacing: -0.5 },
+  subtitulo: { color: Colores.textoSuave, fontSize: 15, marginTop: 6, marginBottom: 24 },
   servidor: { color: Colores.textoSuave, fontSize: 13, marginBottom: 12 },
   fila: { flexDirection: 'row', justifyContent: 'center', marginTop: 18 },
   link: { color: Colores.primarioOscuro, fontWeight: '700' },

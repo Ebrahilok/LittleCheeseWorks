@@ -79,7 +79,7 @@ export default function Analisis() {
       <View style={e.filtros}>
         {PERIODOS.map((d) => (
           <Pressable key={d} onPress={() => setDias(d)} style={[e.filtro, dias === d && e.filtroActivo]}>
-            <Text style={[e.textoFiltro, dias === d && { color: '#fff' }]}>{d} días</Text>
+            <Text style={[e.textoFiltro, dias === d && { color: Colores.sobrePrimario }]}>{d} días</Text>
           </Pressable>
         ))}
         <Pressable onPress={datosDemo} style={[e.filtro, { marginLeft: 'auto' }]}>
@@ -139,7 +139,7 @@ export default function Analisis() {
             </Tarjeta>
           )}
 
-          <Tarjeta estilo={{ borderColor: '#F6C7A6' }}>
+          <Tarjeta estilo={{ backgroundColor: Colores.primarioSuave }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginBottom: 6 }}>
               <Ionicons name="sparkles" size={20} color={Colores.primario} />
               <Text style={[e.titulo, { marginBottom: 0 }]}>Análisis con IA</Text>
@@ -204,12 +204,12 @@ function Cifra({ valor, etiqueta, color = Colores.texto }: { valor: number | str
 
 const e = StyleSheet.create({
   filtros: { flexDirection: 'row', gap: 6 },
-  filtro: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, backgroundColor: Colores.primarioSuave },
-  filtroActivo: { backgroundColor: Colores.primario },
-  textoFiltro: { color: Colores.primarioOscuro, fontWeight: '600', fontSize: 13 },
+  filtro: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: 999, backgroundColor: Colores.tarjeta, borderWidth: 1.5, borderColor: Colores.borde },
+  filtroActivo: { backgroundColor: Colores.primario, borderColor: Colores.primario },
+  textoFiltro: { color: Colores.texto, fontWeight: '700', fontSize: 13 },
   cifras: {
-    flexDirection: 'row', backgroundColor: '#fff', borderRadius: 14, paddingVertical: 14,
-    borderWidth: 1, borderColor: '#ECE7DF',
+    flexDirection: 'row', backgroundColor: Colores.tarjeta, borderRadius: 24, paddingVertical: 18,
+    shadowColor: '#3A2E10', shadowOpacity: 0.07, shadowRadius: 14, shadowOffset: { width: 0, height: 4 }, elevation: 2,
   },
   cifra: { fontSize: 20, fontWeight: '800' },
   titulo: { fontSize: 16, fontWeight: '700', color: Colores.texto, marginBottom: 8 },
@@ -222,7 +222,7 @@ const e = StyleSheet.create({
   barra: { width: '100%', backgroundColor: Colores.primario, borderTopLeftRadius: 3, borderTopRightRadius: 3, justifyContent: 'flex-end', overflow: 'hidden' },
   barraFalla: { width: '100%', backgroundColor: Colores.peligro },
   eje: { fontSize: 10, color: Colores.textoSuave, position: 'absolute', bottom: -14 },
-  fila: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: '#F0ECE6' },
+  fila: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 6, borderBottomWidth: 1, borderBottomColor: Colores.borde },
   tasa: { width: 48, textAlign: 'right', fontWeight: '700' },
   hallazgo: { flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
   prioridad: { borderRadius: 6, paddingHorizontal: 6, paddingVertical: 2, marginTop: 2 },

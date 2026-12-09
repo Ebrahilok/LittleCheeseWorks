@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ActivityIndicator, FlatList, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useEntregas } from '@/features/entregas/EntregasContext';
@@ -8,7 +8,7 @@ import { ETIQUETA_ENTREGA, formatoDuracion } from '@/features/entregas/seguimien
 import type { EstadoEntrega } from '@/features/entregas/seguimiento';
 import { Aviso } from '@/shared/components/Ui';
 import { ChipEstado } from '@/shared/components/ChipEstado';
-import { Colores } from '@/constants/Theme';
+import { Colores, Radios, Sombra } from '@/constants/Theme';
 
 const FILTROS: (EstadoEntrega | undefined)[] = [undefined, 'Entregada', 'EnRuta', 'Cancelada', 'Fallida'];
 const fecha = (t: string) => new Date(t).toLocaleString('es-MX', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
@@ -43,18 +43,18 @@ export default function Historial() {
     <FlatList
       data={lista ?? []}
       keyExtractor={(x) => String(x.id)}
-      contentContainerStyle={{ padding: 12, paddingBottom: 32 }}
+      contentContainerStyle={{ padding: 16, paddingBottom: 36 }}
       refreshControl={<RefreshControl refreshing={cargando} onRefresh={cargar} />}
       ListHeaderComponent={
         <View>
           {(error || errorRegistro) && <Aviso texto={error ?? errorRegistro!} />}
           <Pressable style={e.analisis} onPress={() => router.push('/historial/analisis')}>
-            <Ionicons name="sparkles" size={20} color={Colores.primario} />
+            <View style={e.iconoIA}><Ionicons name="sparkles" size={20} color={Colores.sobrePrimario} /></View>
             <View style={{ flex: 1 }}>
-              <Text style={e.destino}>Análisis con IA</Text>
-              <Text style={e.suave}>Patrones, zonas con fallas y recomendaciones</Text>
+              <Text style={[e.destino, { color: '#fff' }]}>Análisis con IA</Text>
+              <Text style={[e.suave, { color: '#CFC9BB' }]}>Patrones, zonas con fallas y recomendaciones</Text>
             </View>
-            <Ionicons name="chevron-forward" size={18} color={Colores.textoSuave} />
+            <Ionicons name="chevron-forward" size={18} color="#CFC9BB" />
           </Pressable>
           {totales && (
             <View style={e.resumen}>
@@ -64,13 +64,13 @@ export default function Historial() {
               <Cifra valor={formatoDuracion(totales.promedioSegundos)} etiqueta="Promedio" />
             </View>
           )}
-          <View style={e.filtros}>
+          <ScrollView horizontal showsHorizontalScrollIndicator={false} style={e.filtrosFuera} contentContainerStyle={e.filtros}>
             {FILTROS.map((f) => (
               <Pressable key={f ?? 'todas'} onPress={() => setFiltro(f)} style={[e.filtro, filtro === f && e.filtroActivo]}>
-                <Text style={[e.textoFiltro, filtro === f && { color: '#fff' }]}>{f ? ETIQUETA_ENTREGA[f] : 'Todas'}</Text>
+                <Text style={[e.textoFiltro, filtro === f && { color: Colores.sobrePrimario }]}>{f ? ETIQUETA_ENTREGA[f] : 'Todas'}</Text>
               </Pressable>
             ))}
-          </View>
+          </ScrollView>
         </View>
       }
       ListEmptyComponent={
@@ -82,7 +82,7 @@ export default function Historial() {
           </View>
         )
       }
-      ItemSeparatorComponent={() => <View style={{ height: 8 }} />}
+      ItemSeparatorComponent={() => <View style={{ height: 12 }} />}
       renderItem={({ item }) => (
         <Pressable style={e.fila} onPress={() => router.push(`/historial/${item.id}`)}>
           <View style={{ flex: 1 }}>
@@ -111,25 +111,27 @@ function Cifra({ valor, etiqueta, color = Colores.texto }: { valor: number | str
 
 const e = StyleSheet.create({
   resumen: {
-    flexDirection: 'row', backgroundColor: '#fff', borderRadius: 14, paddingVertical: 14,
-    borderWidth: 1, borderColor: '#ECE7DF', marginBottom: 10,
+    flexDirection: 'row', backgroundColor: Colores.tarjeta, borderRadius: Radios.tarjeta, paddingVertical: 18,
+    marginBottom: 14, ...Sombra.suave,
   },
-  cifra: { fontSize: 20, fontWeight: '800' },
+  cifra: { fontSize: 22, fontWeight: '800' },
   etiquetaCifra: { fontSize: 12, color: Colores.textoSuave, marginTop: 2 },
-  filtros: { flexDirection: 'row', flexWrap: 'wrap', gap: 6, marginBottom: 10 },
-  filtro: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, backgroundColor: Colores.primarioSuave },
-  filtroActivo: { backgroundColor: Colores.primario },
-  textoFiltro: { color: Colores.primarioOscuro, fontWeight: '600', fontSize: 13 },
+  filtrosFuera: { flexGrow: 0, marginHorizontal: -16, marginBottom: 14 },
+  filtros: { flexDirection: 'row', gap: 8, paddingHorizontal: 16 },
+  filtro: { paddingHorizontal: 14, paddingVertical: 8, borderRadius: Radios.chip, backgroundColor: Colores.tarjeta, borderWidth: 1.5, borderColor: Colores.borde },
+  filtroActivo: { backgroundColor: Colores.primario, borderColor: Colores.primario },
+  textoFiltro: { color: Colores.texto, fontWeight: '700', fontSize: 13 },
   fila: {
-    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: '#fff', padding: 14,
-    borderRadius: 12, borderWidth: 1, borderColor: '#ECE7DF',
+    flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: Colores.tarjeta, padding: 16,
+    borderRadius: 22, ...Sombra.suave,
   },
-  destino: { fontSize: 15, fontWeight: '700', color: Colores.texto },
+  destino: { fontSize: 16, fontWeight: '800', color: Colores.texto },
   suave: { fontSize: 13, color: Colores.textoSuave, marginTop: 2 },
   analisis: {
-    flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: Colores.primarioSuave, padding: 14,
-    borderRadius: 12, borderWidth: 1, borderColor: '#F6C7A6', marginBottom: 10,
+    flexDirection: 'row', alignItems: 'center', gap: 12, backgroundColor: Colores.tinta, padding: 16,
+    borderRadius: Radios.tarjeta, marginBottom: 14,
   },
+  iconoIA: { width: 40, height: 40, borderRadius: 20, backgroundColor: Colores.primario, alignItems: 'center', justifyContent: 'center' },
   vacio: { alignItems: 'center', marginTop: 40, gap: 6, paddingHorizontal: 30 },
   textoVacio: { fontSize: 16, color: Colores.textoSuave },
   ayuda: { fontSize: 13, color: Colores.textoSuave, textAlign: 'center' },

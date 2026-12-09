@@ -16,7 +16,11 @@ El 06/12 pasaron la revisión de tipos, las 27 pruebas de la app, la compilació
 - [ ] Tomar capturas (historial, detalle de entrega, alertas, Swagger) y agregarlas al documento de la semana 4.
 
 ## Diseño de la app
-- [ ] Cambiar un poco el diseño: revisar colores y tipografía en `app/src/constants/Theme.ts`, la tarjeta y los botones en `app/src/shared/components/Ui.tsx`, y el aspecto de las pestañas. Hacerlo con las capturas de la semana 4 a la mano para comparar antes y después.
+El 08/12 se rediseñó con la paleta "queso y tinta" (amarillo queso, tinta oscura, fondo crema), botones en píldora, tarjetas con sombra suave y barra de pestañas redondeada. Se vio en el emulador, pero no con la lista de alertas con contenido.
+- [ ] Ver el diseño en el celular real y ajustar lo que no guste (tamaños, colores).
+- [ ] Revisar con datos reales las pantallas Alertas, detalle de entrega, Análisis con IA y formulario de puntos (solo se revisaron con la lista vacía o con una entrega).
+- [ ] Tomar las capturas del diseño nuevo para el documento de la semana 5 (la semana 4 ya muestra el anterior).
+- [ ] Opcional: modo oscuro y una tipografía propia (hoy se usa la del sistema).
 
 ## Calidad del código (recomendaciones)
 - [ ] Backend: subir `System.Security.Cryptography.Pkcs` a una versión sin vulnerabilidades (`dotnet build` avisa NU1902 y NU1903). Es una dependencia indirecta; se corrige agregándola con una versión más nueva en el `.csproj`.
